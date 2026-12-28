@@ -38,8 +38,8 @@ class Sms:
             group_ids: شناسه گروه‌های دفترچه تلفن؛ مخاطبین لغو عضویت‌شده حذف می‌شوند. حداقل یکی از `to` یا `groupIds` الزامی است.
             text: متن پیام (حداکثر ۱۰۰۰ نویسه). فارسی: ۷۰ نویسه در پیام تک‌بخشی و ۶۷ نویسه در هر بخش پیام چندبخشی.
             scheduled_at: زمان ارسال در آینده (حداقل ۱ دقیقه و حداکثر ۶۰ روز بعد). هزینه همان لحظه رزرو می‌شود و پیام در زمان مقرر ارسال می‌گردد؛ تا پیش از آن با `POST /sms/batches/{batchId}/cancel` قابل لغو است. فهرست: `GET /sms/scheduled`.
-            gradual: ارسال تدریجی: در هر `intervalMinutes` دقیقه (۱ تا ۱۴۴۰)، `chunkSize` پیام (۱ تا ۱۰٬۰۰۰) آزاد می‌شود. هزینهٔ کل از ابتدا رزرو می‌شود؛ توقف/ادامه/لغو: `POST /sms/batches/{batchId}/pause|resume|cancel` (لغو، فقط باقی‌مانده را بازمی‌گرداند). با `scheduledAt` قابل ترکیب است.
-            sos_fallback: اگر پیام نهایتاً نرسید (پرووایدر رد کرد یا گزارش «تحویل نشد» آمد)، یک بار با ارسال تضمین‌شده (SOS) از خطوط SOS و با تعرفهٔ SOS دوباره فرستاده شود. پیش‌فرض false.
+            gradual: ارسال تدریجی: در هر `intervalMinutes` دقیقه (۱ تا ۱۴۴۰)، `chunkSize` پیام (۱ تا ۱۰٬۰۰۰) آزاد می‌شود. هزینه کل از ابتدا رزرو می‌شود؛ توقف/ادامه/لغو: `POST /sms/batches/{batchId}/pause|resume|cancel` (لغو، فقط باقی‌مانده را بازمی‌گرداند). با `scheduledAt` قابل ترکیب است.
+            sos_fallback: اگر پیام نهایتاً نرسید (پرووایدر رد کرد یا گزارش «تحویل نشد» آمد)، یک بار با ارسال تضمین‌شده (SOS) از خطوط SOS و با تعرفه SOS دوباره فرستاده شود. پیش‌فرض false.
             idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، پیام تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/sms/send'), [], {"lineId": line_id, "to": to, "groupIds": group_ids, "text": text, "scheduledAt": scheduled_at, "gradual": gradual, "sosFallback": sos_fallback, "idempotencyKey": idempotency_key})
 
@@ -109,11 +109,11 @@ class Sms:
         return await self._t.call(Op('GET', '/sms/scheduled'), [], None)
 
     async def cancel_batch(self, id: Id) -> Any:
-        """لغو دستهٔ زمان‌بندی‌شده
+        """لغو دسته زمان‌بندی‌شده
         
         ``POST /sms/batches/{id}/cancel`` · scope ``sms.send``
         
-        پیام‌های ارسال‌نشدهٔ یک دسته را لغو و هزینهٔ آن‌ها را برمی‌گرداند."""
+        پیام‌های ارسال‌نشده یک دسته را لغو و هزینه آن‌ها را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/sms/batches/{id}/cancel'), [id], None)
 
     async def batch_pause(self, id: Id) -> Any:
@@ -121,11 +121,11 @@ class Sms:
         
         ``POST /sms/batches/{id}/pause`` · scope ``sms.send``
         
-        آزادسازی نوبت‌های بعدی یک دستهٔ تدریجی را متوقف می‌کند."""
+        آزادسازی نوبت‌های بعدی یک دسته تدریجی را متوقف می‌کند."""
         return await self._t.call(Op('POST', '/sms/batches/{id}/pause'), [id], None)
 
     async def batch_resume(self, id: Id) -> Any:
-        """ادامهٔ ارسال تدریجی
+        """ادامه ارسال تدریجی
         
         ``POST /sms/batches/{id}/resume`` · scope ``sms.send``
         
@@ -212,10 +212,10 @@ class Phonebook:
         
         Args:
             q: عبارت جست‌وجو.
-            page: شمارهٔ صفحه.
-            page_size: اندازهٔ صفحه.
+            page: شماره صفحه.
+            page_size: اندازه صفحه.
             take: تعداد (حالت مکان‌نما).
-            after: شناسهٔ آخرین ردیف صفحهٔ قبل."""
+            after: شناسه آخرین ردیف صفحه قبل."""
         return await self._t.call(Op('GET', '/phonebook/groups/{id}/contacts', ('q', 'page', 'pageSize', 'take', 'after')), [id], {"q": q, "page": page, "pageSize": page_size, "take": take, "after": after})
 
     async def import_contacts(self, id: Id, *, file: FileInput) -> Any:
@@ -237,7 +237,7 @@ class Phonebook:
         مخاطبین موجود را به گروه هم اضافه می‌کند (عضویت در چند گروه ممکن است).
         
         Args:
-            contact_ids: شناسهٔ مخاطبین."""
+            contact_ids: شناسه مخاطبین."""
         return await self._t.call(Op('POST', '/phonebook/groups/{id}/members'), [id], {"contactIds": contact_ids})
 
     async def remove_group_member(self, id: Id, contact_id: Id) -> Any:
@@ -256,23 +256,23 @@ class Phonebook:
         چند مخاطب را یک‌جا از گروه بیرون می‌آورد.
         
         Args:
-            contact_ids: شناسهٔ مخاطبین."""
+            contact_ids: شناسه مخاطبین."""
         return await self._t.call(Op('POST', '/phonebook/groups/{id}/members/remove'), [id], {"contactIds": contact_ids})
 
     async def list_contacts(self, *, q: Optional[str] = None, groupless: Optional[str] = None, page: Optional[int] = None, page_size: Optional[int] = None, take: Optional[int] = None, after: Optional[str] = None) -> Any:
-        """همهٔ مخاطبان
+        """همه مخاطبان
         
         ``GET /phonebook/contacts`` · scope ``phonebook.read``
         
-        همهٔ افراد دفترچه (پیامک، ایمیل، دستگاه‌های اپ، فرم‌ها).
+        همه افراد دفترچه (پیامک، ایمیل، دستگاه‌های اپ، فرم‌ها).
         
         Args:
             q: عبارت جست‌وجو.
             groupless: `1` یا `true` برای مخاطبان بدون گروه.
-            page: شمارهٔ صفحه.
-            page_size: اندازهٔ صفحه.
+            page: شماره صفحه.
+            page_size: اندازه صفحه.
             take: تعداد (حالت مکان‌نما).
-            after: شناسهٔ آخرین ردیف."""
+            after: شناسه آخرین ردیف."""
         return await self._t.call(Op('GET', '/phonebook/contacts', ('q', 'groupless', 'page', 'pageSize', 'take', 'after')), [], {"q": q, "groupless": groupless, "page": page, "pageSize": page_size, "take": take, "after": after})
 
     async def create_contact(self, *, mobile: Optional[str] = None, email: Optional[str] = None, name: Optional[str] = None, last_name: Optional[str] = None, company: Optional[str] = None, city: Optional[str] = None, note: Optional[str] = None, birth: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, group_ids: Optional[List[str]] = None, opted_out: Optional[bool] = None) -> Any:
@@ -283,7 +283,7 @@ class Phonebook:
         یک مخاطب با جزئیات کامل می‌سازد و می‌تواند هم‌زمان به گروه‌ها اضافه کند.
         
         Args:
-            mobile: شمارهٔ موبایل.
+            mobile: شماره موبایل.
             email: ایمیل.
             name: نام.
             last_name: نام خانوادگی.
@@ -301,10 +301,10 @@ class Phonebook:
         
         ``POST /phonebook/contacts/delete`` · scope ``phonebook.write``
         
-        چند مخاطب را از همهٔ گروه‌ها، ایمیل و دستگاه‌ها حذف می‌کند.
+        چند مخاطب را از همه گروه‌ها، ایمیل و دستگاه‌ها حذف می‌کند.
         
         Args:
-            contact_ids: شناسهٔ مخاطبین."""
+            contact_ids: شناسه مخاطبین."""
         return await self._t.call(Op('POST', '/phonebook/contacts/delete'), [], {"contactIds": contact_ids})
 
     async def update_contact(self, id: Id, *, mobile: Optional[str] = None, name: Optional[str] = None, email: Optional[str] = None, opted_out: Optional[bool] = None, fields: Optional[Dict[str, Any]] = None) -> Any:
@@ -344,7 +344,7 @@ class Broker:
         return await self._t.call(Op('GET', '/broker/bots'), [], None)
 
     async def get(self, id: Id) -> Any:
-        """مشاهدهٔ یک ربات
+        """مشاهده یک ربات
         
         ``GET /broker/bots/{id}`` · scope ``broker.read``
         
@@ -422,7 +422,7 @@ class Broker:
         پیام‌های رسیده به ربات را بخوانید (getUpdates)، بدون نیاز به سرور وب‌هوک.
         
         Args:
-            offset: شناسهٔ اولین آپدیت موردنظر.
+            offset: شناسه اولین آپدیت موردنظر.
             limit: ۱ تا ۱۰۰ (پیش‌فرض ۱۰۰).
             timeout: ثانیه، حداکثر ۲۵.
             allowed_updates: نوع آپدیت‌های موردنظر."""
@@ -463,10 +463,10 @@ class Broker:
         
         ``POST /broker/bots/{id}/move`` · scope ``broker.write``
         
-        ربات را به یک پروژهٔ سازمانی منتقل می‌کند.
+        ربات را به یک پروژه سازمانی منتقل می‌کند.
         
         Args:
-            project_id: شناسهٔ پروژهٔ مقصد."""
+            project_id: شناسه پروژه مقصد."""
         return await self._t.call(Op('POST', '/broker/bots/{id}/move'), [id], {"projectId": project_id})
 
 
@@ -487,11 +487,11 @@ class Wallet:
         
         ``GET /wallet/transactions`` · scope ``wallet.read``
         
-        تاریخچهٔ تراکنش‌های مالی (شارژ، کسر، بازگشت).
+        تاریخچه تراکنش‌های مالی (شارژ، کسر، بازگشت).
         
         Args:
-            page: شمارهٔ صفحه.
-            page_size: اندازهٔ صفحه."""
+            page: شماره صفحه.
+            page_size: اندازه صفحه."""
         return await self._t.call(Op('GET', '/wallet/transactions', ('page', 'pageSize')), [], {"page": page, "pageSize": page_size})
 
 
@@ -507,7 +507,7 @@ class Email:
         ارسال ایمیل تراکنشی با متن/HTML، پیوست، قالب و زمان‌بندی.
         
         Args:
-            from_: نشانی فرستنده (صندوق شما یا دامنهٔ تأییدشده).
+            from_: نشانی فرستنده (صندوق شما یا دامنه تأییدشده).
             from_name: نام نمایشی فرستنده.
             to: گیرنده(ها)؛ حداکثر به تعداد مجاز بسته (پیش‌فرض ۵۰ در کل to/cc/bcc).
             cc: رونوشت.
@@ -543,7 +543,7 @@ class Email:
             status: `queued|sending|sent|delivered|bounced|failed|complained|canceled`
             source: `panel|api|smtp|system`
             q: جستجو در موضوع و فرستنده.
-            before: شناسه برای صفحهٔ بعد.
+            before: شناسه برای صفحه بعد.
             limit: تا ۲۰۰ (پیش‌فرض ۵۰)."""
         return await self._t.call(Op('GET', '/email/outbound', ('status', 'source', 'q', 'before', 'limit')), [], {"status": status, "source": source, "q": q, "before": before, "limit": limit})
 
@@ -552,7 +552,7 @@ class Email:
         
         ``POST /email/outbound/{id}/cancel`` · scope ``email.send``
         
-        نامهٔ زمان‌بندی‌شدهٔ هنوز ارسال‌نشده را لغو و هزینه را برمی‌گرداند."""
+        نامه زمان‌بندی‌شده هنوز ارسال‌نشده را لغو و هزینه را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/email/outbound/{id}/cancel'), [id], None)
 
     async def otp(self, *, mailbox_id: Optional[str] = None, since: Optional[Union[str, datetime]] = None, sender: Optional[str] = None, limit: Optional[float] = None) -> Any:
@@ -591,14 +591,14 @@ class Email:
         نامه‌های صندوق با پوشه، دسته، جستجو و صفحه‌بندی.
         
         Args:
-            mailbox_id: یک صندوق (پیش‌فرض: همهٔ صندوق‌ها).
+            mailbox_id: یک صندوق (پیش‌فرض: همه صندوق‌ها).
             folder: پیش‌فرض `inbox`.
-            category: دستهٔ صندوق ورودی.
-            q: جستجو در همهٔ پوشه‌ها.
+            category: دسته صندوق ورودی.
+            q: جستجو در همه پوشه‌ها.
             unread: فقط خوانده‌نشده.
             starred: فقط ستاره‌دار.
             has_attachment: فقط با پیوست.
-            before: صفحهٔ بعد.
+            before: صفحه بعد.
             limit: تا ۱۰۰."""
         return await self._t.call(Op('GET', '/email/messages', ('mailboxId', 'folder', 'category', 'q', 'unread', 'starred', 'hasAttachment', 'before', 'limit')), [], {"mailboxId": mailbox_id, "folder": folder, "category": category, "q": q, "unread": unread, "starred": starred, "hasAttachment": has_attachment, "before": before, "limit": limit})
 
@@ -660,10 +660,10 @@ class Email:
         
         ``POST /email/mailboxes`` · scope ``email.manage``
         
-        برای دامنهٔ خود صندوق (و زیرمجموعه) بسازید.
+        برای دامنه خود صندوق (و زیرمجموعه) بسازید.
         
         Args:
-            domain_id: شناسهٔ دامنه.
+            domain_id: شناسه دامنه.
             local: بخش قبل از @.
             display_name: نام نمایشی.
             password: حداقل ۱۰ نویسه.
@@ -701,7 +701,7 @@ class Email:
         
         ``GET /email/me`` · scope ``email.read``
         
-        اشتراک فعال، سقف‌ها، سهمیهٔ ماهانه، بستهٔ ارسال و موجودی کیف پول برای ایمیل."""
+        اشتراک فعال، سقف‌ها، سهمیه ماهانه، بسته ارسال و موجودی کیف پول برای ایمیل."""
         return await self._t.call(Op('GET', '/email/me'), [], None)
 
     async def info(self) -> Any:
@@ -741,18 +741,18 @@ class Email:
         
         ``GET /email/counts`` · scope ``email.read``
         
-        تعداد نامهٔ خوانده‌نشده به تفکیک پوشه و دسته، به‌همراه ستاره‌دارها و پیش‌نویس‌ها.
+        تعداد نامه خوانده‌نشده به تفکیک پوشه و دسته، به‌همراه ستاره‌دارها و پیش‌نویس‌ها.
         
         Args:
             mailbox_id: فقط یک صندوق."""
         return await self._t.call(Op('GET', '/email/counts', ('mailboxId',)), [], {"mailboxId": mailbox_id})
 
     async def thread(self, thread_id: Id) -> Any:
-        """رشتهٔ گفتگو
+        """رشته گفتگو
         
         ``GET /email/threads/{threadId}`` · scope ``email.read``
         
-        همهٔ نامه‌های یک گفتگو به ترتیب زمان."""
+        همه نامه‌های یک گفتگو به ترتیب زمان."""
         return await self._t.call(Op('GET', '/email/threads/{threadId}'), [thread_id], None)
 
     async def check(self, *, from_: str, to: Optional[List[Any]] = None, subject: Optional[str] = None, text: Optional[str] = None, html: Optional[str] = None, attachment_names: Optional[List[Any]] = None, list_unsubscribe: Optional[bool] = None) -> Any:
@@ -781,14 +781,14 @@ class Email:
         return await self._t.call(Op('POST', '/email/messages/{id}/check-sender'), [id], None)
 
     async def save_draft(self, *, mailbox_id: str, id: Optional[str] = None, to: Optional[List[str]] = None, cc: Optional[List[str]] = None, bcc: Optional[List[str]] = None, subject: Optional[str] = None, text: Optional[str] = None, html: Optional[str] = None) -> Any:
-        """ذخیرهٔ پیش‌نویس
+        """ذخیره پیش‌نویس
         
         ``POST /email/drafts`` · scope ``email.manage``
         
         پیش‌نویس جدید می‌سازد یا با `id` پیش‌نویس موجود را ویرایش می‌کند.
         
         Args:
-            id: شناسهٔ پیش‌نویس برای ویرایش.
+            id: شناسه پیش‌نویس برای ویرایش.
             mailbox_id: صندوق مبدا.
             to: گیرندگان.
             cc: رونوشت.
@@ -803,7 +803,7 @@ class Email:
         
         ``POST /email/messages/empty`` · scope ``email.manage``
         
-        همهٔ نامه‌های پوشهٔ `trash` یا `spam` را برای همیشه حذف می‌کند.
+        همه نامه‌های پوشه `trash` یا `spam` را برای همیشه حذف می‌کند.
         
         Args:
             folder: `trash` یا `spam`.
@@ -826,7 +826,7 @@ class Email:
         
         ``GET /email/mailboxes`` · scope ``email.read``
         
-        صندوق‌های سازمانی و حساب‌های شخصی متصل‌شدهٔ شما، و صندوق‌هایی که به شما تخصیص داده شده است."""
+        صندوق‌های سازمانی و حساب‌های شخصی متصل‌شده شما، و صندوق‌هایی که به شما تخصیص داده شده است."""
         return await self._t.call(Op('GET', '/email/mailboxes'), [], None)
 
     async def mailbox_settings(self, id: Id) -> Any:
@@ -842,14 +842,14 @@ class Email:
         
         ``PATCH /email/mailboxes/{id}`` · scope ``email.manage``
         
-        نام نمایشی، امضا، پاسخ خودکار، تخصیص به همکار و سهمیهٔ فضا را تغییر می‌دهد.
+        نام نمایشی، امضا، پاسخ خودکار، تخصیص به همکار و سهمیه فضا را تغییر می‌دهد.
         
         Args:
             display_name: نام نمایشی.
             signature: امضای خودکار (حداکثر ۵۰۰۰ نویسه).
             auto_reply: `{enabled, subject, body, until?}`.
-            assignee_user_id: شناسهٔ همکاری که صندوق به او تخصیص می‌یابد.
-            quota_mb: سهمیهٔ فضا (۵۰ تا ۱٬۰۰۰٬۰۰۰ مگابایت).
+            assignee_user_id: شناسه همکاری که صندوق به او تخصیص می‌یابد.
+            quota_mb: سهمیه فضا (۵۰ تا ۱٬۰۰۰٬۰۰۰ مگابایت).
             portal_enabled: دسترسی به وب‌میل."""
         return await self._t.call(Op('PATCH', '/email/mailboxes/{id}'), [id], {"displayName": display_name, "signature": signature, "autoReply": auto_reply, "assigneeUserId": assignee_user_id, "quotaMb": quota_mb, "portalEnabled": portal_enabled})
 
@@ -869,7 +869,7 @@ class Email:
         
         ``DELETE /email/mailboxes/{id}`` · scope ``email.manage``
         
-        صندوق و همهٔ نامه‌های آن را حذف می‌کند."""
+        صندوق و همه نامه‌های آن را حذف می‌کند."""
         return await self._t.call(Op('DELETE', '/email/mailboxes/{id}'), [id], None)
 
     async def get_domain(self, id: Id) -> Any:
@@ -885,7 +885,7 @@ class Email:
         
         ``PUT /email/domains/{id}/catch-all`` · scope ``email.manage``
         
-        نامهٔ ارسال‌شده به هر نشانی ناموجود دامنه را به یک صندوق می‌رساند.
+        نامه ارسال‌شده به هر نشانی ناموجود دامنه را به یک صندوق می‌رساند.
         
         Args:
             address: نشانی مقصد یا null."""
@@ -896,7 +896,7 @@ class Email:
         
         ``DELETE /email/domains/{id}`` · scope ``email.manage``
         
-        دامنه با همهٔ صندوق‌ها، نام‌های مستعار و نامه‌هایش حذف می‌شود."""
+        دامنه با همه صندوق‌ها، نام‌های مستعار و نامه‌هایش حذف می‌شود."""
         return await self._t.call(Op('DELETE', '/email/domains/{id}'), [id], None)
 
     async def list_aliases(self, id: Id) -> Any:
@@ -965,7 +965,7 @@ class Email:
             phone: تلفن.
             note: یادداشت (حداکثر ۵۰۰ نویسه).
             groups: گروه‌ها (حداکثر ۱۰).
-            is_blocked: مسدود؛ نامهٔ این فرستنده به هرزنامه می‌رود."""
+            is_blocked: مسدود؛ نامه این فرستنده به هرزنامه می‌رود."""
         return await self._t.call(Op('POST', '/email/contacts'), [], {"email": email, "name": name, "company": company, "phone": phone, "note": note, "groups": groups, "isBlocked": is_blocked})
 
     async def update_contact(self, id: Id, *, email: Optional[str] = None, name: Optional[str] = None, company: Optional[str] = None, phone: Optional[str] = None, note: Optional[str] = None, groups: Optional[List[str]] = None, is_blocked: Optional[bool] = None) -> Any:
@@ -982,7 +982,7 @@ class Email:
             phone: تلفن.
             note: یادداشت (حداکثر ۵۰۰ نویسه).
             groups: گروه‌ها (حداکثر ۱۰).
-            is_blocked: مسدود؛ نامهٔ این فرستنده به هرزنامه می‌رود."""
+            is_blocked: مسدود؛ نامه این فرستنده به هرزنامه می‌رود."""
         return await self._t.call(Op('PATCH', '/email/contacts/{id}'), [id], {"email": email, "name": name, "company": company, "phone": phone, "note": note, "groups": groups, "isBlocked": is_blocked})
 
     async def delete_contact(self, id: Id) -> Any:
@@ -998,7 +998,7 @@ class Email:
         
         ``GET /email/contacts.csv`` · scope ``email.read``
         
-        همهٔ مخاطبین به‌صورت فایل CSV."""
+        همه مخاطبین به‌صورت فایل CSV."""
         return await self._t.call(Op('GET', '/email/contacts.csv'), [], None)
 
     async def import_contacts_csv(self, *, text: str) -> Any:
@@ -1060,7 +1060,7 @@ class Email:
         
         ``DELETE /email/labels/{id}`` · scope ``email.manage``
         
-        برچسب را از همهٔ نامه‌ها برمی‌دارد."""
+        برچسب را از همه نامه‌ها برمی‌دارد."""
         return await self._t.call(Op('DELETE', '/email/labels/{id}'), [id], None)
 
     async def list_rules(self) -> Any:
@@ -1068,7 +1068,7 @@ class Email:
         
         ``GET /email/rules`` · scope ``email.read``
         
-        قوانین خودکار پردازش نامهٔ ورودی."""
+        قوانین خودکار پردازش نامه ورودی."""
         return await self._t.call(Op('GET', '/email/rules'), [], None)
 
     async def add_rule(self, *, name: str, conditions: List[Dict[str, Any]], actions: List[Dict[str, Any]], mailbox_id: Optional[Union[str, None]] = None, match_all: Optional[bool] = None, sort: Optional[float] = None, enabled: Optional[bool] = None) -> Any:
@@ -1081,7 +1081,7 @@ class Email:
         Args:
             name: نام قانون.
             mailbox_id: فقط یک صندوق؛ null یعنی همه.
-            match_all: true یعنی همهٔ شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
+            match_all: true یعنی همه شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
             conditions: `{field, op, value?}`؛ field: from، to، subject، body، hasAttachment، category؛ op: contains، equals، startsWith، endsWith، not_contains، is_true (حداکثر ۱۰).
             actions: یکی از: `{type:"move",folder}`، `{type:"label",labelId}`، `markRead`، `star`، `{type:"forward",to}`، `{type:"category",category}`، `stop` (حداکثر ۱۰).
             sort: ترتیب اجرا؛ کوچک‌تر زودتر.
@@ -1098,7 +1098,7 @@ class Email:
         Args:
             name: نام قانون.
             mailbox_id: فقط یک صندوق؛ null یعنی همه.
-            match_all: true یعنی همهٔ شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
+            match_all: true یعنی همه شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
             conditions: `{field, op, value?}`؛ field: from، to، subject، body، hasAttachment، category؛ op: contains، equals، startsWith، endsWith، not_contains، is_true (حداکثر ۱۰).
             actions: یکی از: `{type:"move",folder}`، `{type:"label",labelId}`، `markRead`، `star`، `{type:"forward",to}`، `{type:"category",category}`، `stop` (حداکثر ۱۰).
             sort: ترتیب اجرا؛ کوچک‌تر زودتر.
@@ -1118,7 +1118,7 @@ class Email:
         
         ``GET /email/templates`` · scope ``email.read``
         
-        قالب‌های ذخیره‌شدهٔ ارسال."""
+        قالب‌های ذخیره‌شده ارسال."""
         return await self._t.call(Op('GET', '/email/templates'), [], None)
 
     async def delete_template(self, id: Id) -> Any:
@@ -1165,7 +1165,7 @@ class Email:
         
         Args:
             channel: کانال مقصد.
-            target: شمارهٔ موبایل یا شناسهٔ گفتگو.
+            target: شماره موبایل یا شناسه گفتگو.
             mailbox: فقط این صندوق.
             sender_contains: فقط فرستنده‌ای که نشانی‌اش شامل این متن است.
             label: برچسب نمایشی."""
@@ -1222,7 +1222,7 @@ class Email:
         
         ``GET /email/sender-icon/{domain}`` · scope ``email.read``
         
-        تصویر نمادِ دامنهٔ فرستنده برای نمایش در صندوق."""
+        تصویر نمادِ دامنه فرستنده برای نمایش در صندوق."""
         return await self._t.call(Op('GET', '/email/sender-icon/{domain}'), [domain], None)
 
 
@@ -1239,9 +1239,9 @@ class Tts:
         
         Args:
             text: متن فارسی؛ حداکثر ۱۵۰۰ حرف (تنظیم سامانه؛ در آزمایش رایگان کوتاه‌تر).
-            voice: شناسهٔ صدا مثل char_teacher_lady؛ فهرست در GET /public/tts/info. پیش‌فرض: صدای پیش‌فرض سامانه.
+            voice: شناسه صدا مثل char_teacher_lady؛ فهرست در GET /public/tts/info. پیش‌فرض: صدای پیش‌فرض سامانه.
             format: wav8k (پیش‌فرض)، wav16k، sln، ulaw یا alaw.
-            key: کلید API با دامنهٔ tts.say (به‌جای هدر Authorization، برای سانترال‌ها)."""
+            key: کلید API با دامنه tts.say (به‌جای هدر Authorization، برای سانترال‌ها)."""
         return await self._t.call(Op('GET', '/tts/say', ('text', 'voice', 'format', 'key')), [], {"text": text, "voice": voice, "format": format, "key": key})
 
     async def say_post(self, *, text: str, voice: Optional[str] = None, format: Optional[str] = None) -> Any:
@@ -1249,20 +1249,20 @@ class Tts:
         
         ``POST /tts/say`` · scope ``tts.say`` · sandbox OK
         
-        همان عملیات GET با بدنهٔ JSON؛ برای متن‌های بلند یا وقتی نمی‌خواهید متن در آدرس بیاید.
+        همان عملیات GET با بدنه JSON؛ برای متن‌های بلند یا وقتی نمی‌خواهید متن در آدرس بیاید.
         
         Args:
             text: متن فارسی.
-            voice: شناسهٔ صدا.
+            voice: شناسه صدا.
             format: wav8k، wav16k، sln، ulaw یا alaw."""
         return await self._t.call(Op('POST', '/tts/say'), [], {"text": text, "voice": voice, "format": format})
 
     async def info(self) -> Any:
-        """صداها، قالب‌ها و تعرفهٔ TTS
+        """صداها، قالب‌ها و تعرفه TTS
         
         ``GET /public/tts/info``
         
-        فهرست صداها و قالب‌های در دسترس، سقف‌ها و تعرفهٔ پایه؛ بدون کلید."""
+        فهرست صداها و قالب‌های در دسترس، سقف‌ها و تعرفه پایه؛ بدون کلید."""
         return await self._t.call(Op('GET', '/public/tts/info'), [], None)
 
 
@@ -1286,7 +1286,7 @@ class Ai:
         اعتبار قابل‌مصرف، اعتبار رزروشده و تخفیف شما."""
         return await self._t.call(Op('GET', '/ai/balance'), [], None)
 
-    async def chat(self, *, model: str, messages: List[Dict[str, Any]], max_tokens: Optional[int] = None, temperature: Optional[float] = None, top_p: Optional[float] = None, stop: Optional[Union[str, List[str]]] = None, stream: Optional[bool] = None) -> Any:
+    async def chat(self, *, messages: List[Dict[str, Any]], model: Optional[str] = None, max_tokens: Optional[int] = None, temperature: Optional[float] = None, top_p: Optional[float] = None, stop: Optional[Union[str, List[str]]] = None, stream: Optional[bool] = None) -> Any:
         """گفتگو با مدل (Chat Completions)
         
         ``POST /ai/chat/completions`` · scope ``ai.chat``
@@ -1294,12 +1294,12 @@ class Ai:
         درخواست چت سازگار با OpenAI، با پاسخ عادی یا جریانی (SSE).
         
         Args:
-            model: کد مدل از `GET /ai/models` (حداکثر ۶۰ نویسه).
+            model: کد مدل از `GET /ai/models` (حداکثر ۶۰ نویسه). اگر نفرستید، مدل پیش‌فرض پلتفرم استفاده می‌شود و نام آن در `model` پاسخ می‌آید.
             messages: پیام‌ها؛ `role` یکی از `system`، `user`، `assistant`.
             max_tokens: سقف توکن خروجی (۱ تا ۲۰۰٬۰۰۰).
             temperature: خلاقیت، ۰ تا ۲.
-            top_p: نمونه‌گیری هستهٔ احتمال، بیشتر از ۰ و حداکثر ۱.
-            stop: تا ۴ رشتهٔ توقف.
+            top_p: نمونه‌گیری هسته احتمال، بیشتر از ۰ و حداکثر ۱.
+            stop: تا ۴ رشته توقف.
             stream: پاسخ جریانی SSE."""
         return await self._t.call(Op('POST', '/ai/chat/completions'), [], {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature, "top_p": top_p, "stop": stop, "stream": stream})
 
@@ -1312,7 +1312,7 @@ class Ai:
         
         Args:
             prompt: توضیح تصویر (حداکثر ۴۰۰۰ نویسه).
-            model: کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد).
+            model: کد مدل (فقط اگر گروه شما اجازه انتخاب دارد).
             n: تعداد تصویر (۱ تا ۴، پیش‌فرض ۱).
             size: اندازه؛ پیش‌فرض `1024x1024`."""
         return await self._t.call(Op('POST', '/ai/images/generations'), [], {"prompt": prompt, "model": model, "n": n, "size": size})
@@ -1362,12 +1362,12 @@ class Ai:
         
         ``POST /ai/decisions`` · scope ``ai.decide``
         
-        به چند پرسش دربارهٔ یک `state` با احتمال جواب می‌دهد؛ بدون متن تولیدی.
+        به چند پرسش درباره یک `state` با احتمال جواب می‌دهد؛ بدون متن تولیدی.
         
         Args:
-            state: موضوعی که دربارهٔ آن پرسیده می‌شود.
+            state: موضوعی که درباره آن پرسیده می‌شود.
             questions: شناسه (حروف انگلیسی/عدد، حداکثر ۴۰ نویسه) ← پرسش؛ هر پرسش: `type`، `instructions` و `criteria`.
-            model: کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد)."""
+            model: کد مدل (فقط اگر گروه شما اجازه انتخاب دارد)."""
         return await self._t.call(Op('POST', '/ai/decisions'), [], {"state": state, "questions": questions, "model": model})
 
     async def rerank(self, *, query: str, documents: List[str], top_n: Optional[int] = None, model: Optional[str] = None) -> Any:
@@ -1380,8 +1380,8 @@ class Ai:
         Args:
             query: پرسش (حداکثر ۲۰۰۰ نویسه).
             documents: اسناد (۱ تا ۱۰۰ مورد).
-            top_n: فقط n نتیجهٔ برتر؛ پیش‌فرض همه.
-            model: کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد)."""
+            top_n: فقط n نتیجه برتر؛ پیش‌فرض همه.
+            model: کد مدل (فقط اگر گروه شما اجازه انتخاب دارد)."""
         return await self._t.call(Op('POST', '/ai/rerank'), [], {"query": query, "documents": documents, "top_n": top_n, "model": model})
 
     async def audio(self, *, prompt: str, duration_sec: Optional[int] = None, model: Optional[str] = None) -> Any:
@@ -1394,7 +1394,7 @@ class Ai:
         Args:
             prompt: توضیح صدا (حداکثر ۲۰۰۰ نویسه).
             duration_sec: طول تقریبی به ثانیه (۱ تا ۳۰۰، پیش‌فرض ۱۰).
-            model: کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد)."""
+            model: کد مدل (فقط اگر گروه شما اجازه انتخاب دارد)."""
         return await self._t.call(Op('POST', '/ai/audio/generations'), [], {"prompt": prompt, "durationSec": duration_sec, "model": model})
 
 
@@ -1422,10 +1422,10 @@ class Video:
             duration_sec: مدت ویدئو به ثانیه (۱ تا ۶۰، حداکثر طبق مدل).
             model: کد مدل از `GET /video/models`؛ اگر نیاید استودیو انتخاب می‌کند.
             negative_prompt: چیزهایی که نباید در ویدئو باشد (حداکثر ۱۰۰۰ نویسه).
-            image_media_id: شناسهٔ تصویر آپلودشده برای ساخت ویدئو از روی تصویر.
+            image_media_id: شناسه تصویر آپلودشده برای ساخت ویدئو از روی تصویر.
             aspect: نسبت تصویر؛ پیش‌فرض `16:9`.
             resolution: کیفیت؛ پیش‌فرض `720p`.
-            seed: بذر تصادفی برای نتیجهٔ تکرارپذیر.
+            seed: بذر تصادفی برای نتیجه تکرارپذیر.
             idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه) برای جلوگیری از ثبت دوباره."""
         return await self._t.call(Op('POST', '/video/jobs'), [], {"prompt": prompt, "durationSec": duration_sec, "model": model, "negativePrompt": negative_prompt, "imageMediaId": image_media_id, "aspect": aspect, "resolution": resolution, "seed": seed, "idempotencyKey": idempotency_key})
 
@@ -1437,8 +1437,8 @@ class Video:
         کارهای ساخت ویدئوی شما، صفحه‌بندی‌شده.
         
         Args:
-            page: شمارهٔ صفحه، پیش‌فرض ۱.
-            page_size: اندازهٔ صفحه، پیش‌فرض ۲۰."""
+            page: شماره صفحه، پیش‌فرض ۱.
+            page_size: اندازه صفحه، پیش‌فرض ۲۰."""
         return await self._t.call(Op('GET', '/video/jobs', ('page', 'pageSize')), [], {"page": page, "pageSize": page_size})
 
     async def get(self, id: Id) -> Any:
@@ -1488,15 +1488,15 @@ class Verify:
         Args:
             to: موبایل مقصد.
             bot: مقصد از طریق بات پیام‌رسان.
-            line_id: شناسهٔ خط ارسال، یا `sandbox`.
+            line_id: شناسه خط ارسال، یا `sandbox`.
             push: ارسال به‌صورت پوش با بازگشت به پیامک؛ نیازمند `to`.
-            mode: شیوهٔ تأیید.
+            mode: شیوه تأیید.
             length: طول کد، ۴ تا ۸.
             ttl_sec: اعتبار نشست به ثانیه، ۶۰ تا ۱۸۰۰.
             max_attempts: حداکثر تلاش، ۳ تا ۱۰.
             redirect_url: آدرس بازگشت کاربر پس از تأیید.
             callback_url: آدرس وب‌هوک نتیجه.
-            client_ref: شناسهٔ دلخواه شما (حداکثر ۱۰۰ نویسه).
+            client_ref: شناسه دلخواه شما (حداکثر ۱۰۰ نویسه).
             brand_name: نام برند در صفحه و پیام.
             brand_color: رنگ برند، مثل `#FF3300`."""
         return await self._t.call(Op('POST', '/verify/sessions'), [], {"to": to, "bot": bot, "lineId": line_id, "push": push, "mode": mode, "length": length, "ttlSec": ttl_sec, "maxAttempts": max_attempts, "redirectUrl": redirect_url, "callbackUrl": callback_url, "clientRef": client_ref, "brandName": brand_name, "brandColor": brand_color})
@@ -1538,11 +1538,11 @@ class Verify:
         return await self._t.call(Op('GET', '/verify/stats'), [], None)
 
     async def public_info(self, token: Id) -> Any:
-        """اطلاعات صفحهٔ تأیید
+        """اطلاعات صفحه تأیید
         
         ``GET /verify/{token}``
         
-        اطلاعات نمایشی یک نشست تأیید برای صفحهٔ عمومی (بدون کلید)."""
+        اطلاعات نمایشی یک نشست تأیید برای صفحه عمومی (بدون کلید)."""
         return await self._t.call(Op('GET', '/verify/{token}'), [token], None)
 
     async def public_confirm(self, token: Id, *, code: Optional[str] = None) -> Any:
@@ -1557,7 +1557,7 @@ class Verify:
         return await self._t.call(Op('POST', '/verify/{token}/confirm'), [token], {"code": code})
 
     async def public_resend(self, token: Id) -> Any:
-        """ارسال دوبارهٔ کد
+        """ارسال دوباره کد
         
         ``POST /verify/{token}/resend``
         
@@ -1578,7 +1578,7 @@ class Services:
         return await self._t.call(Op('GET', '/services/availability'), [], None)
 
     async def prices(self) -> Any:
-        """تعرفهٔ سرویس‌ها
+        """تعرفه سرویس‌ها
         
         ``GET /services/prices`` · scope ``sms.read``
         
@@ -1598,7 +1598,7 @@ class Services:
         
         ``GET /services/voicefile/files`` · scope ``sms.read``
         
-        فهرست پیام‌های صوتی آمادهٔ قابل پخش با `fileId` و عنوان."""
+        فهرست پیام‌های صوتی آماده قابل پخش با `fileId` و عنوان."""
         return await self._t.call(Op('GET', '/services/voicefile/files'), [], None)
 
     async def smart_apps(self) -> Any:
@@ -1688,7 +1688,7 @@ class Voip:
         self._t = t
 
     async def price(self) -> Any:
-        """تعرفهٔ تماس
+        """تعرفه تماس
         
         ``GET /voip/price`` · scope ``sms.read``
         
@@ -1703,16 +1703,16 @@ class Voip:
         ابتدا با `from` تماس می‌گیرد و پس از پاسخ، به `to` وصل می‌کند.
         
         Args:
-            from_: شمارهٔ اول (۱۰ تا ۱۵ رقم).
-            to: شمارهٔ مقصد.
-            caller_id: شمارهٔ نمایشی از خطوط خودتان.
+            from_: شماره اول (۱۰ تا ۱۵ رقم).
+            to: شماره مقصد.
+            caller_id: شماره نمایشی از خطوط خودتان.
             project_id: پروژه.
             record: ضبط تماس.
             record_consent: تأیید اطلاع‌رسانی ضبط به طرفین؛ با `record` الزامی است."""
         return await self._t.call(Op('POST', '/voip/calls'), [], {"from": from_, "to": to, "callerId": caller_id, "projectId": project_id, "record": record, "recordConsent": record_consent})
 
     async def calls(self, *, project_id: Optional[str] = None) -> Any:
-        """تاریخچهٔ تماس‌ها
+        """تاریخچه تماس‌ها
         
         ``GET /voip/calls`` · scope ``sms.read``
         
@@ -1751,11 +1751,11 @@ class LinkTracker:
         پیامک حاوی لینک کوتاه یکتا برای هر گیرنده؛ کلیک‌ها شمارش می‌شود و می‌توانید آزمون A/B بگیرید.
         
         Args:
-            line_id: شناسهٔ خط فرستنده.
+            line_id: شناسه خط فرستنده.
             text: متن پیام (حداکثر ۹۰۰ نویسه) با `{link}`.
             url: نشانی مقصد (http/https، حداکثر ۵۰۰ نویسه).
-            variants: تا ۲ نسخهٔ دیگرِ متن برای آزمون A/B.
-            holdout_percent: درصد مخاطبانِ نگه‌داشته برای ارسال برندهٔ آزمون (۱۰ تا ۷۰).
+            variants: تا ۲ نسخه دیگرِ متن برای آزمون A/B.
+            holdout_percent: درصد مخاطبانِ نگه‌داشته برای ارسال برنده آزمون (۱۰ تا ۷۰).
             decide_after_minutes: پس از چند دقیقه برنده تعیین شود (۱۵ تا ۱۰٬۰۸۰).
             to: شماره‌های گیرنده (حداکثر ۱۰٬۰۰۰).
             group_ids: گروه‌های دفترچه تلفن. حداقل یکی از `to` یا `groupIds` الزامی است."""
@@ -1770,7 +1770,7 @@ class LinkTracker:
         return await self._t.call(Op('GET', '/link-tracker/holdouts'), [], None)
 
     async def holdout_now(self, id: Id) -> Any:
-        """تعیین فوری برندهٔ آزمون
+        """تعیین فوری برنده آزمون
         
         ``POST /link-tracker/holdouts/{id}/send-now`` · scope ``sms.send``
         
@@ -1803,7 +1803,7 @@ class NumberBanks:
         
         ``GET /number-banks`` · scope ``sms.read``
         
-        بانک‌های شمارهٔ در دسترس برای ارسال هدفمند به مخاطبان خارج از دفترچهٔ شما."""
+        بانک‌های شماره در دسترس برای ارسال هدفمند به مخاطبان خارج از دفترچه شما."""
         return await self._t.call(Op('GET', '/number-banks'), [], None)
 
     async def facets(self, id: Id) -> Any:
@@ -1815,16 +1815,16 @@ class NumberBanks:
         return await self._t.call(Op('GET', '/number-banks/{id}/facets'), [id], None)
 
     async def quote(self, *, bank_id: str, count: int, text: str, filters: Optional[Dict[str, Any]] = None, line_id: Optional[Union[str, float]] = None) -> Any:
-        """برآورد هزینهٔ ارسال از بانک
+        """برآورد هزینه ارسال از بانک
         
         ``POST /number-banks/quote`` · scope ``sms.read``
         
-        هزینهٔ ارسال به `count` شمارهٔ فیلترشده را بدون ارسال محاسبه می‌کند.
+        هزینه ارسال به `count` شماره فیلترشده را بدون ارسال محاسبه می‌کند.
         
         Args:
-            bank_id: شناسهٔ بانک.
-            count: تعداد شمارهٔ هدف.
-            filters: `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همهٔ شروط با هم اعمال می‌شود.
+            bank_id: شناسه بانک.
+            count: تعداد شماره هدف.
+            filters: `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همه شروط با هم اعمال می‌شود.
             line_id: خط فرستنده.
             text: متن پیام (حداکثر ۱۰۰۰ نویسه)."""
         return await self._t.call(Op('POST', '/number-banks/quote'), [], {"bankId": bank_id, "count": count, "filters": filters, "lineId": line_id, "text": text})
@@ -1834,15 +1834,15 @@ class NumberBanks:
         
         ``POST /number-banks/send`` · scope ``sms.send``
         
-        پیام را برای `count` شمارهٔ فیلترشده از بانک می‌فرستد؛ کارمزد بانک و هزینهٔ پیامک با هم کسر می‌شود.
+        پیام را برای `count` شماره فیلترشده از بانک می‌فرستد؛ کارمزد بانک و هزینه پیامک با هم کسر می‌شود.
         
         Args:
-            bank_id: شناسهٔ بانک.
-            count: تعداد شمارهٔ هدف.
-            filters: `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همهٔ شروط با هم اعمال می‌شود.
+            bank_id: شناسه بانک.
+            count: تعداد شماره هدف.
+            filters: `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همه شروط با هم اعمال می‌شود.
             line_id: خط فرستنده.
             text: متن پیام.
-            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند."""
+            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/number-banks/send'), [], {"bankId": bank_id, "count": count, "filters": filters, "lineId": line_id, "text": text, "idempotencyKey": idempotency_key})
 
 
@@ -1855,14 +1855,14 @@ class ProjectSms:
         
         ``POST /project-sms/send`` · scope ``project.sms.send``
         
-        ارسال از بستهٔ پیامک پروژه (نه کیف پول شخصی).
+        ارسال از بسته پیامک پروژه (نه کیف پول شخصی).
         
         Args:
-            project_id: شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+            project_id: شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
             line_id: خط فرستنده؛ اگر نیاید، خط پیش‌فرض پروژه.
             to: شماره‌های گیرنده.
             text: متن پیام.
-            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند."""
+            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/project-sms/send'), [], {"projectId": project_id, "lineId": line_id, "to": to, "text": text, "idempotencyKey": idempotency_key})
 
     async def pattern(self, *, code: str, to: str, project_id: Optional[str] = None, params: Optional[Dict[str, Any]] = None, idempotency_key: Optional[str] = None) -> Any:
@@ -1870,25 +1870,25 @@ class ProjectSms:
         
         ``POST /project-sms/pattern`` · scope ``project.sms.send``
         
-        ارسال پیام الگو‌محور (مثل OTP) از بستهٔ پروژه.
+        ارسال پیام الگو‌محور (مثل OTP) از بسته پروژه.
         
         Args:
-            project_id: شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+            project_id: شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
             code: کد پترن.
-            to: شمارهٔ گیرنده.
+            to: شماره گیرنده.
             params: مقدار متغیرهای قالب، مثلاً `{ "code": "123456" }`.
-            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند."""
+            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/project-sms/pattern'), [], {"projectId": project_id, "code": code, "to": to, "params": params, "idempotencyKey": idempotency_key})
 
     async def quote(self, *, to: List[str], text: str, project_id: Optional[str] = None, line_id: Optional[Union[str, float]] = None) -> Any:
-        """برآورد هزینهٔ پیامک پروژه
+        """برآورد هزینه پیامک پروژه
         
         ``POST /project-sms/quote`` · scope ``project.sms.read``
         
         هزینه و تعداد بخش‌ها را بدون ارسال حساب می‌کند.
         
         Args:
-            project_id: شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+            project_id: شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
             line_id: خط فرستنده.
             to: شماره‌ها.
             text: متن."""
@@ -1899,23 +1899,23 @@ class ProjectSms:
         
         ``GET /project-sms/messages`` · scope ``project.sms.read``
         
-        تاریخچهٔ پیامک‌های ارسالی پروژه، جدیدترین اول.
+        تاریخچه پیامک‌های ارسالی پروژه، جدیدترین اول.
         
         Args:
-            project_id: شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+            project_id: شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
             take: تعداد (۱ تا ۲۰۰).
-            before: فقط پیام‌های با شناسهٔ کوچک‌تر."""
+            before: فقط پیام‌های با شناسه کوچک‌تر."""
         return await self._t.call(Op('GET', '/project-sms/messages', ('projectId', 'take', 'before')), [], {"projectId": project_id, "take": take, "before": before})
 
     async def usage(self, *, project_id: Optional[str] = None) -> Any:
-        """مصرف بستهٔ پروژه
+        """مصرف بسته پروژه
         
         ``GET /project-sms/usage`` · scope ``project.sms.read``
         
-        باقی‌ماندهٔ بسته و مصرف پروژه.
+        باقی‌مانده بسته و مصرف پروژه.
         
         Args:
-            project_id: شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند."""
+            project_id: شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند."""
         return await self._t.call(Op('GET', '/project-sms/usage', ('projectId',)), [], {"projectId": project_id})
 
 
@@ -1980,7 +1980,7 @@ class Bots:
         
         ``GET /botbuilder/bots/{id}/messages`` · scope ``bot.read``
         
-        تاریخچهٔ پیام‌هایی که ربات فرستاده.
+        تاریخچه پیام‌هایی که ربات فرستاده.
         
         Args:
             take: تعداد (حداکثر ۲۰۰).
@@ -2023,9 +2023,9 @@ class Bots:
         به یک مشترک (یا همه) پیام یا رسانه می‌فرستد.
         
         Args:
-            to: مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شمارهٔ ثبت‌شده در ربات) یا `all: true` (همهٔ مشترکین).
+            to: مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شماره ثبت‌شده در ربات) یا `all: true` (همه مشترکین).
             message: `{ text?, parseMode?: HTML|Markdown, buttons?, media?: {type, url}, silent? }`؛ متن یا رسانه الزامی است (متن ≤۴۰۰۰ نویسه، کپشن ≤۱۰۰۰). دکمه‌ها آرایه‌ای از ردیف‌ها (هر ردیف ۱ تا ۴ دکمه با `url` یا `callback`)، و نشانی رسانه باید https باشد.
-            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند."""
+            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/botbuilder/bots/{id}/send'), [id], {"to": to, "message": message, "idempotencyKey": idempotency_key})
 
     async def otp(self, id: Id, *, to: Dict[str, Any], length: Optional[int] = None, template: Optional[str] = None, idempotency_key: Optional[str] = None) -> Any:
@@ -2036,10 +2036,10 @@ class Bots:
         کدی عددی می‌سازد، برای مشترک می‌فرستد و خودِ کد را برمی‌گرداند.
         
         Args:
-            to: مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شمارهٔ ثبت‌شده در ربات) یا `all: true` (همهٔ مشترکین).
+            to: مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شماره ثبت‌شده در ربات) یا `all: true` (همه مشترکین).
             length: تعداد ارقام (۴ تا ۸).
             template: متن پیام شامل `{code}`.
-            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند."""
+            idempotency_key: کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/botbuilder/bots/{id}/otp'), [id], {"to": to, "length": length, "template": template, "idempotencyKey": idempotency_key})
 
 
@@ -2076,10 +2076,10 @@ class Push:
         Args:
             name: نام اپ (۱ تا ۸۰ نویسه).
             service_account: فایل حساب سرویس Firebase.
-            project_id: پروژهٔ سازمانی.
+            project_id: پروژه سازمانی.
             description: توضیح (≤۲۵۵).
             logo: نشانی لوگو (http/https).
-            platforms: زیرمجموعهٔ `android`، `ios`، `web`."""
+            platforms: زیرمجموعه `android`، `ios`، `web`."""
         return await self._t.call(Op('POST', '/sdk-apps'), [], {"name": name, "serviceAccount": service_account, "projectId": project_id, "description": description, "logo": logo, "platforms": platforms})
 
     async def update_app(self, id: Id, *, name: Optional[str] = None, description: Optional[str] = None, logo: Optional[str] = None, platforms: Optional[List[str]] = None) -> Any:
@@ -2097,7 +2097,7 @@ class Push:
         return await self._t.call(Op('PATCH', '/sdk-apps/{id}'), [id], {"name": name, "description": description, "logo": logo, "platforms": platforms})
 
     async def app_credential(self, id: Id, *, service_account: Union[Dict[str, Any], str]) -> Any:
-        """جایگزینی اعتبارنامهٔ Firebase
+        """جایگزینی اعتبارنامه Firebase
         
         ``PUT /sdk-apps/{id}/credential`` · scope ``broker.write``
         
@@ -2120,10 +2120,10 @@ class Push:
         
         ``POST /sdk-apps/{id}/move`` · scope ``broker.write``
         
-        اپ را به یک پروژهٔ سازمانی می‌برد.
+        اپ را به یک پروژه سازمانی می‌برد.
         
         Args:
-            project_id: پروژهٔ مقصد."""
+            project_id: پروژه مقصد."""
         return await self._t.call(Op('POST', '/sdk-apps/{id}/move'), [id], {"projectId": project_id})
 
     async def delete_app(self, id: Id) -> Any:
@@ -2144,7 +2144,7 @@ class Push:
         Args:
             page: صفحه (پیش‌فرض ۱).
             page_size: اندازه (۱ تا ۱۰۰، پیش‌فرض ۲۵).
-            external_id: شناسهٔ کاربر در سامانهٔ شما.
+            external_id: شناسه کاربر در سامانه شما.
             status: وضعیت دستگاه.
             linked: `true` یا `false`.
             q: جست‌وجو."""
@@ -2171,7 +2171,7 @@ class Push:
         
         ``GET /sdk-apps/{id}/contacts`` · scope ``broker.write``
         
-        مخاطبان دفترچهٔ مالک را بر اساس موبایل/ایمیل/نام می‌یابد.
+        مخاطبان دفترچه مالک را بر اساس موبایل/ایمیل/نام می‌یابد.
         
         Args:
             q: عبارت جست‌وجو (≤۱۰۰)."""
@@ -2185,7 +2185,7 @@ class Push:
         دستگاه را به یک مخاطب موجود یا جدید وصل می‌کند.
         
         Args:
-            contact_id: شناسهٔ مخاطب موجود.
+            contact_id: شناسه مخاطب موجود.
             contact: مشخصات مخاطب جدید/به‌روزشده."""
         return await self._t.call(Op('PUT', '/sdk-apps/{id}/devices/{deviceId}/contact'), [id, device_id], {"contactId": contact_id, "contact": contact})
 
@@ -2202,14 +2202,14 @@ class Push:
         
         ``POST /sdk-apps/{id}/send`` · scope ``broker.write``
         
-        پوش را به همهٔ دستگاه‌ها، یک موضوع، شناسه‌ها، موبایل‌ها، گروه دفترچه یا یک بخش‌بندی می‌فرستد.
+        پوش را به همه دستگاه‌ها، یک موضوع، شناسه‌ها، موبایل‌ها، گروه دفترچه یا یک بخش‌بندی می‌فرستد.
         
         Args:
             message: محتوای پوش (عنوان، متن، تصویر، لینک، داده).
             target: مخاطب (بالا).
             send_at: ارسال بعداً (حداکثر ۳۰ روز).
             send_local: `{ time: "HH:MM" }` ارسال با ساعت محلی هر دستگاه؛ همراه `sendAt` نمی‌آید.
-            quiet_hours: `{ from, to }` (HH:MM) بازهٔ سکوت؛ ممکن است از نیمه‌شب بگذرد.
+            quiet_hours: `{ from, to }` (HH:MM) بازه سکوت؛ ممکن است از نیمه‌شب بگذرد.
             variants: تا ۳ نسخه: `{ message, percent }`؛ جمع درصدها ≤۹۹.
             sms_fallback: `{ text }` پیامک جایگزین (فقط اپ شخصی)."""
         return await self._t.call(Op('POST', '/sdk-apps/{id}/send'), [id], {"message": message, "target": target, "sendAt": send_at, "sendLocal": send_local, "quietHours": quiet_hours, "variants": variants, "smsFallback": sms_fallback})
@@ -2227,7 +2227,7 @@ class Push:
         
         ``GET /sdk-apps/{id}/messages`` · scope ``broker.read``
         
-        تاریخچهٔ پوش‌ها با وضعیت و شمارنده‌ها.
+        تاریخچه پوش‌ها با وضعیت و شمارنده‌ها.
         
         Args:
             page: صفحه.
@@ -2239,7 +2239,7 @@ class Push:
         
         ``GET /sdk-apps/{id}/messages/{messageId}/stats`` · scope ``broker.read``
         
-        تحویل، باز شدن و کلیک و ریز هر نسخهٔ A/B."""
+        تحویل، باز شدن و کلیک و ریز هر نسخه A/B."""
         return await self._t.call(Op('GET', '/sdk-apps/{id}/messages/{messageId}/stats'), [id, message_id], None)
 
     async def messages_csv(self, id: Id) -> Any:
@@ -2247,7 +2247,7 @@ class Push:
         
         ``GET /sdk-apps/{id}/messages/export.csv`` · scope ``broker.read``
         
-        همهٔ پوش‌های اپ را به‌صورت فایل CSV می‌دهد."""
+        همه پوش‌های اپ را به‌صورت فایل CSV می‌دهد."""
         return await self._t.call(Op('GET', '/sdk-apps/{id}/messages/export.csv'), [id], None)
 
     async def analytics(self, id: Id, *, days: Optional[int] = None) -> Any:
@@ -2255,7 +2255,7 @@ class Push:
         
         ``GET /sdk-apps/{id}/analytics`` · scope ``broker.read``
         
-        شمار دستگاه فعال، ارسال، تحویل و باز شدن در بازهٔ روزهای اخیر.
+        شمار دستگاه فعال، ارسال، تحویل و باز شدن در بازه روزهای اخیر.
         
         Args:
             days: تعداد روز."""
@@ -2288,9 +2288,9 @@ class Push:
         کلید APNs اپل را برای ارسال مستقیم به iOS ثبت می‌کند.
         
         Args:
-            key_id: شناسهٔ کلید (۱۰ نویسهٔ بزرگ/رقم).
-            team_id: شناسهٔ تیم (۱۰ نویسه).
-            bundle_id: شناسهٔ بسته.
+            key_id: شناسه کلید (۱۰ نویسه بزرگ/رقم).
+            team_id: شناسه تیم (۱۰ نویسه).
+            bundle_id: شناسه بسته.
             key: محتوای فایل `.p8`.
             sandbox: محیط آزمایشی اپل."""
         return await self._t.call(Op('PUT', '/sdk-apps/{id}/apns'), [id], {"keyId": key_id, "teamId": team_id, "bundleId": bundle_id, "key": key, "sandbox": sandbox})
@@ -2343,7 +2343,7 @@ class Push:
             trigger_event: رویدادی که اپ گزارش می‌دهد و اجرا را آغاز می‌کند.
             cancel_on_event: رویدادی که اجرای در انتظار را لغو می‌کند (مثلاً خرید).
             delay_seconds: تأخیر تا ارسال.
-            cap_hours: حداقل فاصلهٔ دو ارسال برای یک دستگاه (ساعت، حداکثر ۲۱۶۰).
+            cap_hours: حداقل فاصله دو ارسال برای یک دستگاه (ساعت، حداکثر ۲۱۶۰).
             message: محتوای پوش."""
         return await self._t.call(Op('POST', '/sdk-apps/{id}/automations'), [id], {"name": name, "triggerEvent": trigger_event, "cancelOnEvent": cancel_on_event, "delaySeconds": delay_seconds, "capHours": cap_hours, "message": message})
 
@@ -2453,7 +2453,7 @@ class Push:
         Args:
             name: نام.
             url: نشانی فید (۸ تا ۵۰۰ نویسه).
-            interval_minutes: بازهٔ بررسی (۱۵ تا ۱۴۴۰، پیش‌فرض ۶۰).
+            interval_minutes: بازه بررسی (۱۵ تا ۱۴۴۰، پیش‌فرض ۶۰).
             max_per_run: سقف مطلب در هر بررسی (۱ تا ۵، پیش‌فرض ۳).
             target: مخاطب پوش؛ پیش‌فرض `{ all: true }`."""
         return await self._t.call(Op('POST', '/sdk-apps/{id}/feeds'), [id], {"name": name, "url": url, "intervalMinutes": interval_minutes, "maxPerRun": max_per_run, "target": target})
@@ -2466,7 +2466,7 @@ class Push:
         تنظیمات یا وضعیت فید را تغییر می‌دهد.
         
         Args:
-            interval_minutes: بازهٔ بررسی.
+            interval_minutes: بازه بررسی.
             status: `active` یا `paused`."""
         return await self._t.call(Op('PATCH', '/sdk-apps/{id}/feeds/{fid}'), [id, fid], {"intervalMinutes": interval_minutes, "status": status})
 
@@ -2677,7 +2677,7 @@ class VoipRouting:
         داخلی جدید.
         
         Args:
-            number: شمارهٔ داخلی (۲ تا ۸ رقم).
+            number: شماره داخلی (۲ تا ۸ رقم).
             name: نام (≤۸۰).
             sip_account_id: سافت‌فونی که زنگ می‌خورد.
             forward_to: شماره‌هایی که هم‌زمان زنگ می‌خورند (حداکثر ۵).
@@ -2692,7 +2692,7 @@ class VoipRouting:
         داخلی را بازنویسی می‌کند.
         
         Args:
-            number: شمارهٔ داخلی (۲ تا ۸ رقم).
+            number: شماره داخلی (۲ تا ۸ رقم).
             name: نام (≤۸۰).
             sip_account_id: سافت‌فونی که زنگ می‌خورد.
             forward_to: شماره‌هایی که هم‌زمان زنگ می‌خورند (حداکثر ۵).
@@ -2737,7 +2737,7 @@ class VoipSip:
         
         ``PATCH /voip/sip-accounts/{id}`` · scope ``sms.send``
         
-        شمارهٔ داخلی حساب را عوض یا پاک (`null`) می‌کند.
+        شماره داخلی حساب را عوض یا پاک (`null`) می‌کند.
         
         Args:
             extension: داخلی جدید یا `null`."""
@@ -2756,7 +2756,7 @@ class VoipSip:
         
         ``POST /voip/sip-accounts/{id}/credentials`` · scope ``sms.send``
         
-        اعتبارنامهٔ ورود حساب را نشان می‌دهد."""
+        اعتبارنامه ورود حساب را نشان می‌دهد."""
         return await self._t.call(Op('POST', '/voip/sip-accounts/{id}/credentials'), [id], None)
 
     async def sync(self, id: Id) -> Any:
@@ -2839,7 +2839,7 @@ class VoipLive:
         یک سرپرست را به تماس وصل می‌کند.
         
         Args:
-            supervisor: شمارهٔ سرپرست.
+            supervisor: شماره سرپرست.
             mode: `listen` (پیش‌فرض)، `whisper` یا `barge`."""
         return await self._t.call(Op('POST', '/voip/calls/{id}/spy'), [id], {"supervisor": supervisor, "mode": mode})
 
@@ -2861,7 +2861,7 @@ class VoipLive:
         Args:
             name: نام.
             participants: شماره‌ها (حداکثر ۲۰).
-            caller_id: شمارهٔ نمایشی."""
+            caller_id: شماره نمایشی."""
         return await self._t.call(Op('POST', '/voip/conferences'), [], {"name": name, "participants": participants, "callerId": caller_id})
 
     async def add_participant(self, id: Id, *, number: str, caller_id: Optional[str] = None) -> Any:
@@ -2873,7 +2873,7 @@ class VoipLive:
         
         Args:
             number: شماره.
-            caller_id: شمارهٔ نمایشی."""
+            caller_id: شماره نمایشی."""
         return await self._t.call(Op('POST', '/voip/conferences/{id}/participants'), [id], {"number": number, "callerId": caller_id})
 
     async def end_conference(self, id: Id) -> Any:
@@ -2910,12 +2910,12 @@ class VoipCampaign:
             script: متن گفتار یا فایل صوتی؛ برای نظرسنجی گزینه‌ها (`options`: کلید ← برچسب).
             numbers: شماره‌ها.
             contact_group_id: گروه دفترچه. یکی از `numbers` یا `contactGroupId` الزامی است.
-            caller_id: شمارهٔ نمایشی.
-            window: بازهٔ مجاز تماس (ساعت روز).
+            caller_id: شماره نمایشی.
+            window: بازه مجاز تماس (ساعت روز).
             concurrency: تماس هم‌زمان (پیش‌فرض ۳).
             cps: تماس در ثانیه (پیش‌فرض ۱).
             max_attempts: تعداد تلاش (پیش‌فرض ۲).
-            retry_delay_min: فاصلهٔ تلاش دوباره (دقیقه، پیش‌فرض ۳۰)."""
+            retry_delay_min: فاصله تلاش دوباره (دقیقه، پیش‌فرض ۳۰)."""
         return await self._t.call(Op('POST', '/voip/campaigns'), [], {"name": name, "kind": kind, "script": script, "numbers": numbers, "contactGroupId": contact_group_id, "callerId": caller_id, "window": window, "concurrency": concurrency, "cps": cps, "maxAttempts": max_attempts, "retryDelayMin": retry_delay_min})
 
     async def get(self, id: Id) -> Any:
@@ -2943,7 +2943,7 @@ class VoipCampaign:
         
         ``GET /voip/campaigns/{id}/results`` · scope ``sms.read``
         
-        خلاصهٔ نتایج و توزیع پاسخ‌های نظرسنجی."""
+        خلاصه نتایج و توزیع پاسخ‌های نظرسنجی."""
         return await self._t.call(Op('GET', '/voip/campaigns/{id}/results'), [id], None)
 
     async def start(self, id: Id) -> Any:
@@ -2967,7 +2967,7 @@ class VoipCampaign:
         
         ``POST /voip/campaigns/{id}/cancel`` · scope ``sms.send``
         
-        کمپین را پایان می‌دهد و هزینهٔ باقی‌مانده را برمی‌گرداند."""
+        کمپین را پایان می‌دهد و هزینه باقی‌مانده را برمی‌گرداند."""
         return await self._t.call(Op('POST', '/voip/campaigns/{id}/cancel'), [id], None)
 
     async def create_voice_confirm(self, *, to: str, mode: str, prompt: Dict[str, Any], code: Optional[str] = None, options: Optional[Dict[str, Any]] = None, transfers: Optional[Dict[str, Any]] = None) -> Any:
@@ -2978,7 +2978,7 @@ class VoipCampaign:
         به مخاطب زنگ می‌زند تا کدی را تایپ یا گزینه‌ای را انتخاب کند.
         
         Args:
-            to: شمارهٔ مخاطب.
+            to: شماره مخاطب.
             mode: `code` (کاربر کد را تایپ کند) یا `choice` (انتخاب با کلید).
             prompt: پیام ابتدایی: متن گفتار یا فایل صوتی.
             code: حالت `code`: ارقام (۳ تا ۸) که کاربر باید وارد کند.
@@ -2995,7 +2995,7 @@ class VoipCampaign:
         return await self._t.call(Op('GET', '/voice-confirm'), [], None)
 
     async def get_voice_confirm(self, id: Id) -> Any:
-        """نتیجهٔ تأیید تلفنی
+        """نتیجه تأیید تلفنی
         
         ``GET /voice-confirm/{id}`` · scope ``sms.read``
         
@@ -3007,7 +3007,7 @@ class VoipCampaign:
         
         ``GET /voip/otp-voices`` · scope ``sms.read``
         
-        فهرست صداهای آمادهٔ OTP صوتی."""
+        فهرست صداهای آماده OTP صوتی."""
         return await self._t.call(Op('GET', '/voip/otp-voices'), [], None)
 
 
@@ -3067,7 +3067,7 @@ class VoipReports:
         self._t = t
 
     async def summary(self, *, from_: Union[str, datetime], to: Union[str, datetime]) -> Any:
-        """خلاصهٔ تماس‌ها
+        """خلاصه تماس‌ها
         
         ``GET /voip/reports/summary`` · scope ``sms.read``
         
@@ -3142,11 +3142,11 @@ class VoipReports:
         return await self._t.call(Op('DELETE', '/voip/blocklist/{id}'), [id], None)
 
     async def pricing_mine(self) -> Any:
-        """تعرفهٔ VoIP حساب من
+        """تعرفه VoIP حساب من
         
         ``GET /voip/pricing`` · scope ``sms.read``
         
-        طرح، قیمت ماهانهٔ سرور و وضعیت پرداخت VoIP شما."""
+        طرح، قیمت ماهانه سرور و وضعیت پرداخت VoIP شما."""
         return await self._t.call(Op('GET', '/voip/pricing'), [], None)
 
 
@@ -3159,7 +3159,7 @@ class VoipFlow:
         
         ``GET /voip/flows`` · scope ``sms.read``
         
-        بوم ذخیره‌شدهٔ هر شماره و وضعیت انتشارش."""
+        بوم ذخیره‌شده هر شماره و وضعیت انتشارش."""
         return await self._t.call(Op('GET', '/voip/flows'), [], None)
 
     async def get(self, number_id: Id) -> Any:
@@ -3171,7 +3171,7 @@ class VoipFlow:
         return await self._t.call(Op('GET', '/voip/flows/{numberId}'), [number_id], None)
 
     async def save(self, number_id: Id, *, graph: Dict[str, Any], name: Optional[str] = None, record_consent: Optional[bool] = None) -> Any:
-        """ذخیرهٔ پیش‌نویس بوم
+        """ذخیره پیش‌نویس بوم
         
         ``PUT /voip/flows/{numberId}`` · scope ``sms.send``
         
@@ -3188,7 +3188,7 @@ class VoipFlow:
         
         ``DELETE /voip/flows/{numberId}`` · scope ``sms.send``
         
-        بوم و نسخهٔ منتشرشده را حذف می‌کند."""
+        بوم و نسخه منتشرشده را حذف می‌کند."""
         return await self._t.call(Op('DELETE', '/voip/flows/{numberId}'), [number_id], None)
 
     async def publish(self, number_id: Id, *, record_consent: Optional[bool] = None) -> Any:
@@ -3196,7 +3196,7 @@ class VoipFlow:
         
         ``POST /voip/flows/{numberId}/publish`` · scope ``sms.send``
         
-        نمودار را به مسیر زندهٔ شماره کامپایل می‌کند.
+        نمودار را به مسیر زنده شماره کامپایل می‌کند.
         
         Args:
             record_consent: تأیید اعلام ضبط."""
@@ -3229,7 +3229,7 @@ class VoipFlow:
             graph: نمودار آزمایشی؛ بدون آن، پیش‌نویس ذخیره‌شده.
             at: زمان فرضی.
             keys: کلیدهای فشرده‌شده به ترتیب.
-            unanswered: شناسهٔ گره‌های بی‌پاسخ."""
+            unanswered: شناسه گره‌های بی‌پاسخ."""
         return await self._t.call(Op('POST', '/voip/flows/{numberId}/simulate'), [number_id], {"graph": graph, "at": at, "keys": keys, "unanswered": unanswered})
 
     async def check(self, *, graph: Dict[str, Any], number_id: Optional[str] = None) -> Any:
@@ -3366,11 +3366,11 @@ class VoipWorkspaces:
         return await self._t.call(Op('GET', '/voip/workspaces'), [], None)
 
     async def create(self, *, name: str, mode: str) -> Any:
-        """ساخت پروژهٔ VoIP
+        """ساخت پروژه VoIP
         
         ``POST /voip/workspaces`` · scope ``sms.send``
         
-        پروژهٔ تازه با یکی از چهار حالت می‌سازد.
+        پروژه تازه با یکی از چهار حالت می‌سازد.
         
         Args:
             name: نام پروژه (حداکثر ۸۰ نویسه).
@@ -3378,7 +3378,7 @@ class VoipWorkspaces:
         return await self._t.call(Op('POST', '/voip/workspaces'), [], {"name": name, "mode": mode})
 
     async def get(self, id: Id) -> Any:
-        """جزئیات پروژهٔ VoIP
+        """جزئیات پروژه VoIP
         
         ``GET /voip/workspaces/{id}`` · scope ``sms.read``
         
@@ -3386,7 +3386,7 @@ class VoipWorkspaces:
         return await self._t.call(Op('GET', '/voip/workspaces/{id}'), [id], None)
 
     async def rename(self, id: Id, *, name: str) -> Any:
-        """تغییر نام پروژهٔ VoIP
+        """تغییر نام پروژه VoIP
         
         ``PATCH /voip/workspaces/{id}`` · scope ``sms.send``
         
@@ -3397,7 +3397,7 @@ class VoipWorkspaces:
         return await self._t.call(Op('PATCH', '/voip/workspaces/{id}'), [id], {"name": name})
 
     async def delete(self, id: Id) -> Any:
-        """حذف پروژهٔ VoIP
+        """حذف پروژه VoIP
         
         ``DELETE /voip/workspaces/{id}`` · scope ``sms.send``
         
@@ -3421,14 +3421,14 @@ class VoipWorkspaces:
         return await self._t.call(Op('GET', '/voip/workspaces/{id}/server'), [id], None)
 
     async def put_server(self, id: Id, *, sip_domain: Optional[str] = None, sip_host: Optional[str] = None, sip_backup_hosts: Optional[List[str]] = None, sip_udp_port: Optional[int] = None, sip_tcp_port: Optional[int] = None, sip_tls_port: Optional[int] = None, sip_ws_url: Optional[str] = None, max_channels: Optional[int] = None) -> Any:
-        """ذخیرهٔ تنظیم سرور
+        """ذخیره تنظیم سرور
         
         ``PUT /voip/workspaces/{id}/server`` · scope ``sms.send``
         
         دامنه، آدرس و پورت‌های SIP، آدرس‌های پشتیبان و سقف کانال سانترال را ذخیره می‌کند.
         
         Args:
-            sip_domain: دامنهٔ SIP.
+            sip_domain: دامنه SIP.
             sip_host: آدرس اصلی سرور.
             sip_backup_hosts: آدرس‌های پشتیبان.
             sip_udp_port: پورت UDP.
@@ -3439,14 +3439,14 @@ class VoipWorkspaces:
         return await self._t.call(Op('PUT', '/voip/workspaces/{id}/server'), [id], {"sipDomain": sip_domain, "sipHost": sip_host, "sipBackupHosts": sip_backup_hosts, "sipUdpPort": sip_udp_port, "sipTcpPort": sip_tcp_port, "sipTlsPort": sip_tls_port, "sipWsUrl": sip_ws_url, "maxChannels": max_channels})
 
     async def attach_number(self, id: Id, *, number_id: str) -> Any:
-        """اتصال شمارهٔ خریداری‌شده
+        """اتصال شماره خریداری‌شده
         
         ``POST /voip/workspaces/{id}/numbers`` · scope ``sms.send``
         
-        شمارهٔ خریداری‌شده را به پروژه وصل می‌کند.
+        شماره خریداری‌شده را به پروژه وصل می‌کند.
         
         Args:
-            number_id: شناسهٔ شمارهٔ خریداری‌شده."""
+            number_id: شناسه شماره خریداری‌شده."""
         return await self._t.call(Op('POST', '/voip/workspaces/{id}/numbers'), [id], {"numberId": number_id})
 
     async def detach_number(self, id: Id, number_id: Id) -> Any:
@@ -3490,14 +3490,14 @@ class VoipWorkspaces:
         return await self._t.call(Op('POST', '/voip/workspaces/{id}/trunks'), [id], {"name": name, "host": host, "backupHosts": backup_hosts, "port": port, "transport": transport, "username": username, "secret": secret, "register": register, "codecs": codecs, "maxChannels": max_channels, "isDefault": is_default})
 
     async def trunk_platform(self, id: Id, *, number_id: str, name: Optional[str] = None, allowed_ips: Optional[List[str]] = None, transport: Optional[str] = None) -> Any:
-        """ساخت ترانک روی شمارهٔ ما
+        """ساخت ترانک روی شماره ما
         
         ``POST /voip/workspaces/{id}/trunks/platform`` · scope ``sms.send``
         
-        برای شمارهٔ خریداری‌شده، ترانک پلتفرم می‌سازد تا سانترال شما با آن تماس بگیرد.
+        برای شماره خریداری‌شده، ترانک پلتفرم می‌سازد تا سانترال شما با آن تماس بگیرد.
         
         Args:
-            number_id: شناسهٔ شماره.
+            number_id: شناسه شماره.
             name: نام ترانک.
             allowed_ips: IP یا CIDR مجاز (تا ۱۰).
             transport: `udp`، `tcp` یا `tls`."""

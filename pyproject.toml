@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "irnoti-sdk"
-version = "1.0.0"
+version = "1.2.0"
 description = "Official Python SDK for the whole irnoti platform API (all services): SMS, OTP, email, push, voice/VoIP, AI, phonebook and more. Sync and asyncio."
 readme = "README.md"
 license = "MIT"

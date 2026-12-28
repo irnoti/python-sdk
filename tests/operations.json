@@ -1116,7 +1116,6 @@
   "path": "/ai/chat/completions",
   "pathParams": [],
   "required": [
-   "model",
    "messages"
   ]
  },
