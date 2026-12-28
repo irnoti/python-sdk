@@ -14,9 +14,9 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.sms.get_message(id)` | `GET /sms/messages/{id}` | `sms.read` | yes | جزئیات یک پیام |
 | `irnoti.sms.list_lines()` | `GET /sms/lines` | `sms.read` | — | خطوط من |
 | `irnoti.sms.scheduled()` | `GET /sms/scheduled` | `sms.read` | — | ارسال‌های زمان‌بندی‌شده و تدریجی |
-| `irnoti.sms.cancel_batch(id)` | `POST /sms/batches/{id}/cancel` | `sms.send` | — | لغو دستهٔ زمان‌بندی‌شده |
+| `irnoti.sms.cancel_batch(id)` | `POST /sms/batches/{id}/cancel` | `sms.send` | — | لغو دسته زمان‌بندی‌شده |
 | `irnoti.sms.batch_pause(id)` | `POST /sms/batches/{id}/pause` | `sms.send` | — | توقف ارسال تدریجی |
-| `irnoti.sms.batch_resume(id)` | `POST /sms/batches/{id}/resume` | `sms.send` | — | ادامهٔ ارسال تدریجی |
+| `irnoti.sms.batch_resume(id)` | `POST /sms/batches/{id}/resume` | `sms.send` | — | ادامه ارسال تدریجی |
 | `irnoti.sms.check(id)` | `POST /sms/messages/{id}/check` | `sms.read` | — | استعلام فوری وضعیت تحویل |
 
 ## phonebook
@@ -34,7 +34,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.phonebook.add_group_members(id, …)` | `POST /phonebook/groups/{id}/members` | `phonebook.write` | — | افزودن مخاطب موجود به گروه |
 | `irnoti.phonebook.remove_group_member(id, contactId)` | `DELETE /phonebook/groups/{id}/contacts/{contactId}` | `phonebook.write` | — | خروج یک مخاطب از گروه |
 | `irnoti.phonebook.remove_group_members(id, …)` | `POST /phonebook/groups/{id}/members/remove` | `phonebook.write` | — | خروج چند مخاطب از گروه |
-| `irnoti.phonebook.list_contacts(…)` | `GET /phonebook/contacts` | `phonebook.read` | — | همهٔ مخاطبان |
+| `irnoti.phonebook.list_contacts(…)` | `GET /phonebook/contacts` | `phonebook.read` | — | همه مخاطبان |
 | `irnoti.phonebook.create_contact(…)` | `POST /phonebook/contacts` | `phonebook.write` | — | ساخت مخاطب |
 | `irnoti.phonebook.delete_contacts(…)` | `POST /phonebook/contacts/delete` | `phonebook.write` | — | حذف گروهی مخاطبان |
 | `irnoti.phonebook.update_contact(id, …)` | `PATCH /phonebook/contacts/{id}` | `phonebook.write` | — | ویرایش مخاطب |
@@ -45,7 +45,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | Call | HTTP | Scope | Sandbox | What it does |
 |---|---|---|---|---|
 | `irnoti.broker.list()` | `GET /broker/bots` | `broker.read` | — | فهرست سرویس‌ها |
-| `irnoti.broker.get(id)` | `GET /broker/bots/{id}` | `broker.read` | — | مشاهدهٔ یک ربات |
+| `irnoti.broker.get(id)` | `GET /broker/bots/{id}` | `broker.read` | — | مشاهده یک ربات |
 | `irnoti.broker.create(…)` | `POST /broker/bots` | `broker.write` | — | ثبت سرویس |
 | `irnoti.broker.rename(id, …)` | `PATCH /broker/bots/{id}` | `broker.write` | — | ویرایش نام |
 | `irnoti.broker.replace_token(id, …)` | `PUT /broker/bots/{id}/token` | `broker.write` | — | تعویض توکن |
@@ -89,10 +89,10 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.email.report(…)` | `GET /email/report` | `email.read` | — | گزارش مصرف و کیفیت ارسال |
 | `irnoti.email.outbound_csv(…)` | `GET /email/outbound.csv` | `email.read` | — | خروجی CSV ارسال‌ها |
 | `irnoti.email.counts(…)` | `GET /email/counts` | `email.read` | — | تعداد خوانده‌نشده‌ها |
-| `irnoti.email.thread(threadId)` | `GET /email/threads/{threadId}` | `email.read` | — | رشتهٔ گفتگو |
+| `irnoti.email.thread(threadId)` | `GET /email/threads/{threadId}` | `email.read` | — | رشته گفتگو |
 | `irnoti.email.check(…)` | `POST /email/check` | `email.send` | — | اسپم‌سنج پیش از ارسال |
 | `irnoti.email.check_sender(id)` | `POST /email/messages/{id}/check-sender` | `email.read` | — | بررسی اصالت فرستنده |
-| `irnoti.email.save_draft(…)` | `POST /email/drafts` | `email.manage` | — | ذخیرهٔ پیش‌نویس |
+| `irnoti.email.save_draft(…)` | `POST /email/drafts` | `email.manage` | — | ذخیره پیش‌نویس |
 | `irnoti.email.empty_folder(…)` | `POST /email/messages/empty` | `email.manage` | — | خالی‌کردن سطل زباله یا هرزنامه |
 | `irnoti.email.sync(…)` | `POST /email/sync` | `email.read` | — | همگام‌سازی فوری صندوق |
 | `irnoti.email.list_mailboxes()` | `GET /email/mailboxes` | `email.read` | — | فهرست صندوق‌ها |
@@ -141,7 +141,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 |---|---|---|---|---|
 | `irnoti.tts.get_say(…)` | `GET /tts/say` | `tts.say` | yes | تبدیل متن به گفتار (GET) |
 | `irnoti.tts.say_post(…)` | `POST /tts/say` | `tts.say` | yes | تبدیل متن به گفتار (POST) |
-| `irnoti.tts.info()` | `GET /public/tts/info` | — | — | صداها، قالب‌ها و تعرفهٔ TTS |
+| `irnoti.tts.info()` | `GET /public/tts/info` | — | — | صداها، قالب‌ها و تعرفه TTS |
 
 ## ai
 
@@ -179,16 +179,16 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.verify.get(id)` | `GET /verify/sessions/{id}` | `verify.read` | — | وضعیت یک نشست |
 | `irnoti.verify.cancel(id)` | `POST /verify/sessions/{id}/cancel` | `verify.send` | — | لغو نشست |
 | `irnoti.verify.stats()` | `GET /verify/stats` | `verify.read` | — | آمار تأیید |
-| `irnoti.verify.public_info(token)` | `GET /verify/{token}` | — | — | اطلاعات صفحهٔ تأیید |
+| `irnoti.verify.public_info(token)` | `GET /verify/{token}` | — | — | اطلاعات صفحه تأیید |
 | `irnoti.verify.public_confirm(token, …)` | `POST /verify/{token}/confirm` | — | — | تأیید نشست با کاربر |
-| `irnoti.verify.public_resend(token)` | `POST /verify/{token}/resend` | — | — | ارسال دوبارهٔ کد |
+| `irnoti.verify.public_resend(token)` | `POST /verify/{token}/resend` | — | — | ارسال دوباره کد |
 
 ## services
 
 | Call | HTTP | Scope | Sandbox | What it does |
 |---|---|---|---|---|
 | `irnoti.services.availability()` | `GET /services/availability` | `sms.read` | — | سرویس‌های فعال |
-| `irnoti.services.prices()` | `GET /services/prices` | `sms.read` | — | تعرفهٔ سرویس‌ها |
+| `irnoti.services.prices()` | `GET /services/prices` | `sms.read` | — | تعرفه سرویس‌ها |
 | `irnoti.services.intl_rates()` | `GET /services/international/rates` | `sms.read` | — | نرخ پیامک بین‌المللی |
 | `irnoti.services.voicefiles()` | `GET /services/voicefile/files` | `sms.read` | — | پیام‌های صوتی آماده |
 | `irnoti.services.smart_apps()` | `GET /services/smart/apps` | `sms.read` | — | اپ‌های اعلان برای ارسال هوشمند |
@@ -205,9 +205,9 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 
 | Call | HTTP | Scope | Sandbox | What it does |
 |---|---|---|---|---|
-| `irnoti.voip.price()` | `GET /voip/price` | `sms.read` | — | تعرفهٔ تماس |
+| `irnoti.voip.price()` | `GET /voip/price` | `sms.read` | — | تعرفه تماس |
 | `irnoti.voip.call(…)` | `POST /voip/calls` | `sms.send` | — | برقراری تماس (Click-to-Call) |
-| `irnoti.voip.calls(…)` | `GET /voip/calls` | `sms.read` | — | تاریخچهٔ تماس‌ها |
+| `irnoti.voip.calls(…)` | `GET /voip/calls` | `sms.read` | — | تاریخچه تماس‌ها |
 | `irnoti.voip.otp()` | `POST /voip/otp` | `sms.send` | — | کد تأیید صوتی |
 | `irnoti.voip.live()` | `GET /voip/live` | `sms.read` | — | تماس‌های زنده |
 
@@ -217,7 +217,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 |---|---|---|---|---|
 | `irnoti.link_tracker.send(…)` | `POST /link-tracker/send` | `sms.send` | — | ارسال با لینک کوتاه ردیابی‌شده |
 | `irnoti.link_tracker.holdouts()` | `GET /link-tracker/holdouts` | `sms.read` | — | آزمون‌های در انتظار تصمیم |
-| `irnoti.link_tracker.holdout_now(id)` | `POST /link-tracker/holdouts/{id}/send-now` | `sms.send` | — | تعیین فوری برندهٔ آزمون |
+| `irnoti.link_tracker.holdout_now(id)` | `POST /link-tracker/holdouts/{id}/send-now` | `sms.send` | — | تعیین فوری برنده آزمون |
 | `irnoti.link_tracker.campaigns()` | `GET /link-tracker/campaigns` | `sms.read` | — | کمپین‌های لینک‌دار |
 | `irnoti.link_tracker.campaign(batchId)` | `GET /link-tracker/campaigns/{batchId}` | `sms.read` | — | گزارش کمپین لینک‌دار |
 
@@ -227,7 +227,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 |---|---|---|---|---|
 | `irnoti.number_banks.list()` | `GET /number-banks` | `sms.read` | — | فهرست بانک‌های شماره |
 | `irnoti.number_banks.facets(id)` | `GET /number-banks/{id}/facets` | `sms.read` | — | فیلترهای بانک |
-| `irnoti.number_banks.quote(…)` | `POST /number-banks/quote` | `sms.read` | — | برآورد هزینهٔ ارسال از بانک |
+| `irnoti.number_banks.quote(…)` | `POST /number-banks/quote` | `sms.read` | — | برآورد هزینه ارسال از بانک |
 | `irnoti.number_banks.send(…)` | `POST /number-banks/send` | `sms.send` | — | ارسال به شماره‌های بانک |
 
 ## projectSms
@@ -236,9 +236,9 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 |---|---|---|---|---|
 | `irnoti.project_sms.send(…)` | `POST /project-sms/send` | `project.sms.send` | — | ارسال پیامک پروژه |
 | `irnoti.project_sms.pattern(…)` | `POST /project-sms/pattern` | `project.sms.send` | — | ارسال پترن پروژه |
-| `irnoti.project_sms.quote(…)` | `POST /project-sms/quote` | `project.sms.read` | — | برآورد هزینهٔ پیامک پروژه |
+| `irnoti.project_sms.quote(…)` | `POST /project-sms/quote` | `project.sms.read` | — | برآورد هزینه پیامک پروژه |
 | `irnoti.project_sms.messages(…)` | `GET /project-sms/messages` | `project.sms.read` | — | پیام‌های پروژه |
-| `irnoti.project_sms.usage(…)` | `GET /project-sms/usage` | `project.sms.read` | — | مصرف بستهٔ پروژه |
+| `irnoti.project_sms.usage(…)` | `GET /project-sms/usage` | `project.sms.read` | — | مصرف بسته پروژه |
 
 ## bots
 
@@ -264,7 +264,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.push.get_app(id)` | `GET /sdk-apps/{id}` | `broker.read` | — | جزئیات اپ پوش |
 | `irnoti.push.create_app(…)` | `POST /sdk-apps` | `broker.write` | — | ساخت اپ پوش |
 | `irnoti.push.update_app(id, …)` | `PATCH /sdk-apps/{id}` | `broker.write` | — | ویرایش اپ پوش |
-| `irnoti.push.app_credential(id, …)` | `PUT /sdk-apps/{id}/credential` | `broker.write` | — | جایگزینی اعتبارنامهٔ Firebase |
+| `irnoti.push.app_credential(id, …)` | `PUT /sdk-apps/{id}/credential` | `broker.write` | — | جایگزینی اعتبارنامه Firebase |
 | `irnoti.push.rotate_app(id)` | `POST /sdk-apps/{id}/rotate-key` | `broker.write` | — | چرخش کلید عمومی |
 | `irnoti.push.move_app(id, …)` | `POST /sdk-apps/{id}/move` | `broker.write` | — | انتقال اپ به پروژه |
 | `irnoti.push.delete_app(id)` | `DELETE /sdk-apps/{id}` | `broker.write` | — | حذف اپ پوش |
@@ -368,7 +368,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | `irnoti.voip_campaign.cancel(id)` | `POST /voip/campaigns/{id}/cancel` | `sms.send` | — | لغو کمپین |
 | `irnoti.voip_campaign.create_voice_confirm(…)` | `POST /voice-confirm` | `sms.send` | — | تأیید تلفنی |
 | `irnoti.voip_campaign.list_voice_confirm()` | `GET /voice-confirm` | `sms.read` | — | فهرست تأییدهای تلفنی |
-| `irnoti.voip_campaign.get_voice_confirm(id)` | `GET /voice-confirm/{id}` | `sms.read` | — | نتیجهٔ تأیید تلفنی |
+| `irnoti.voip_campaign.get_voice_confirm(id)` | `GET /voice-confirm/{id}` | `sms.read` | — | نتیجه تأیید تلفنی |
 | `irnoti.voip_campaign.otp_voices()` | `GET /voip/otp-voices` | `sms.read` | — | صداهای کد تأیید صوتی |
 
 ## voipRecords
@@ -385,13 +385,13 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 
 | Call | HTTP | Scope | Sandbox | What it does |
 |---|---|---|---|---|
-| `irnoti.voip_reports.summary(…)` | `GET /voip/reports/summary` | `sms.read` | — | خلاصهٔ تماس‌ها |
+| `irnoti.voip_reports.summary(…)` | `GET /voip/reports/summary` | `sms.read` | — | خلاصه تماس‌ها |
 | `irnoti.voip_reports.calls(…)` | `GET /voip/reports/calls` | `sms.read` | — | گزارش تماس‌ها |
 | `irnoti.voip_reports.csv(…)` | `GET /voip/reports/calls.csv` | `sms.read` | — | خروجی CSV تماس‌ها |
 | `irnoti.voip_reports.list_block()` | `GET /voip/blocklist` | `sms.read` | — | فهرست مسدودی |
 | `irnoti.voip_reports.add_block(…)` | `POST /voip/blocklist` | `sms.send` | — | مسدود کردن شماره |
 | `irnoti.voip_reports.remove_block(id)` | `DELETE /voip/blocklist/{id}` | `sms.send` | — | رفع مسدودی |
-| `irnoti.voip_reports.pricing_mine()` | `GET /voip/pricing` | `sms.read` | — | تعرفهٔ VoIP حساب من |
+| `irnoti.voip_reports.pricing_mine()` | `GET /voip/pricing` | `sms.read` | — | تعرفه VoIP حساب من |
 
 ## voipFlow
 
@@ -399,7 +399,7 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 |---|---|---|---|---|
 | `irnoti.voip_flow.list()` | `GET /voip/flows` | `sms.read` | — | بوم‌های مسیر تماس |
 | `irnoti.voip_flow.get(numberId)` | `GET /voip/flows/{numberId}` | `sms.read` | — | بوم یک شماره |
-| `irnoti.voip_flow.save(numberId, …)` | `PUT /voip/flows/{numberId}` | `sms.send` | — | ذخیرهٔ پیش‌نویس بوم |
+| `irnoti.voip_flow.save(numberId, …)` | `PUT /voip/flows/{numberId}` | `sms.send` | — | ذخیره پیش‌نویس بوم |
 | `irnoti.voip_flow.delete(numberId)` | `DELETE /voip/flows/{numberId}` | `sms.send` | — | حذف بوم |
 | `irnoti.voip_flow.publish(numberId, …)` | `POST /voip/flows/{numberId}/publish` | `sms.send` | — | انتشار بوم |
 | `irnoti.voip_flow.unpublish(numberId)` | `POST /voip/flows/{numberId}/unpublish` | `sms.send` | — | لغو انتشار |
@@ -427,18 +427,18 @@ Generated from the irnoti API reference. Every call is a thin wrapper over one H
 | Call | HTTP | Scope | Sandbox | What it does |
 |---|---|---|---|---|
 | `irnoti.voip_workspaces.list()` | `GET /voip/workspaces` | `sms.read` | — | فهرست پروژه‌های VoIP |
-| `irnoti.voip_workspaces.create(…)` | `POST /voip/workspaces` | `sms.send` | — | ساخت پروژهٔ VoIP |
-| `irnoti.voip_workspaces.get(id)` | `GET /voip/workspaces/{id}` | `sms.read` | — | جزئیات پروژهٔ VoIP |
-| `irnoti.voip_workspaces.rename(id, …)` | `PATCH /voip/workspaces/{id}` | `sms.send` | — | تغییر نام پروژهٔ VoIP |
-| `irnoti.voip_workspaces.delete(id)` | `DELETE /voip/workspaces/{id}` | `sms.send` | — | حذف پروژهٔ VoIP |
+| `irnoti.voip_workspaces.create(…)` | `POST /voip/workspaces` | `sms.send` | — | ساخت پروژه VoIP |
+| `irnoti.voip_workspaces.get(id)` | `GET /voip/workspaces/{id}` | `sms.read` | — | جزئیات پروژه VoIP |
+| `irnoti.voip_workspaces.rename(id, …)` | `PATCH /voip/workspaces/{id}` | `sms.send` | — | تغییر نام پروژه VoIP |
+| `irnoti.voip_workspaces.delete(id)` | `DELETE /voip/workspaces/{id}` | `sms.send` | — | حذف پروژه VoIP |
 | `irnoti.voip_workspaces.rotate_agent(id)` | `POST /voip/workspaces/{id}/agent/rotate` | `sms.send` | — | چرخش توکن عامل سانترال |
 | `irnoti.voip_workspaces.get_server(id)` | `GET /voip/workspaces/{id}/server` | `sms.read` | — | خواندن تنظیم سرور |
-| `irnoti.voip_workspaces.put_server(id, …)` | `PUT /voip/workspaces/{id}/server` | `sms.send` | — | ذخیرهٔ تنظیم سرور |
-| `irnoti.voip_workspaces.attach_number(id, …)` | `POST /voip/workspaces/{id}/numbers` | `sms.send` | — | اتصال شمارهٔ خریداری‌شده |
+| `irnoti.voip_workspaces.put_server(id, …)` | `PUT /voip/workspaces/{id}/server` | `sms.send` | — | ذخیره تنظیم سرور |
+| `irnoti.voip_workspaces.attach_number(id, …)` | `POST /voip/workspaces/{id}/numbers` | `sms.send` | — | اتصال شماره خریداری‌شده |
 | `irnoti.voip_workspaces.detach_number(id, numberId)` | `DELETE /voip/workspaces/{id}/numbers/{numberId}` | `sms.send` | — | جدا کردن شماره از پروژه |
 | `irnoti.voip_workspaces.register_own_numbers(id, …)` | `POST /voip/workspaces/{id}/own-numbers` | `sms.send` | — | ثبت شماره‌های خودتان |
 | `irnoti.voip_workspaces.create_trunk(id, …)` | `POST /voip/workspaces/{id}/trunks` | `sms.send` | — | ساخت ترانک سفارشی |
-| `irnoti.voip_workspaces.trunk_platform(id, …)` | `POST /voip/workspaces/{id}/trunks/platform` | `sms.send` | — | ساخت ترانک روی شمارهٔ ما |
+| `irnoti.voip_workspaces.trunk_platform(id, …)` | `POST /voip/workspaces/{id}/trunks/platform` | `sms.send` | — | ساخت ترانک روی شماره ما |
 | `irnoti.voip_workspaces.update_trunk(id, trunkId, …)` | `PUT /voip/workspaces/{id}/trunks/{trunkId}` | `sms.send` | — | ویرایش ترانک |
 | `irnoti.voip_workspaces.login_trunk(id, trunkId)` | `POST /voip/workspaces/{id}/trunks/{trunkId}/login` | `sms.send` | — | ورود ترانک |
 | `irnoti.voip_workspaces.sync_trunk(id, trunkId)` | `POST /voip/workspaces/{id}/trunks/{trunkId}/sync` | `sms.send` | — | همگام‌سازی ترانک |
