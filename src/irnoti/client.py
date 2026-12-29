@@ -14,8 +14,8 @@ from .generated import sync as S
 class Irnoti:
     """Entry point. ``Irnoti(api_key="irn_live_…").sms.send(to="0912…", text="hi")``
 
-    Optional: ``base_url``, ``timeout`` (seconds), ``retries`` (extra attempts for GETs and calls with an
-    ``idempotency_key``), ``http_client`` (your own ``httpx.Client``).
+    Optional: ``base_url``, ``timeout`` (seconds), ``retries`` (extra attempts, default 1;
+    see docs/RELIABILITY.md for what is retried), ``http_client`` (your own ``httpx.Client``).
     """
 
     sms: S.Sms

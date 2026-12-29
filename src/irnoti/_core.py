@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, datetime
 from typing import Any, BinaryIO, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple, Union
 from urllib.parse import quote
@@ -83,9 +84,24 @@ def prepare(base: str, api_key: str, op: Op, path_args: Sequence[Id], params: Op
     return Prepared(op.method, base + path, query or None, headers, body if send_body else None, None, None)
 
 
-def retryable(method: str, headers: Mapping[str, str]) -> bool:
-    """Only calls that are safe to repeat are retried: GETs and calls carrying an Idempotency-Key."""
-    return method in ("GET", "HEAD") or "Idempotency-Key" in headers
+# The only POST endpoints where the server deduplicates on Idempotency-Key.
+_IDEMPOTENT = re.compile(r"/v1/(sms/(send|pattern|sos)|project-sms/(send|pattern)|email/send|botbuilder/bots/[^/]+/(send|otp)|number-banks/send|video/jobs)(\?.*)?$")
+
+#: A 429 asking for a longer wait than this (seconds) is returned to the caller instead.
+MAX_RETRY_AFTER = 10
+
+
+def retryable(method: str, url: str, headers: Mapping[str, str]) -> bool:
+    """Whether a call is safe to repeat after a network error or 5xx, when its outcome is unknown."""
+    return method in ("GET", "HEAD") or ("Idempotency-Key" in headers and _IDEMPOTENT.search(url) is not None)
+
+
+def retry_after(res: Any) -> Optional[int]:
+    """Seconds to wait before resending a rate-limited request (it never ran), or ``None``."""
+    value = res.headers.get("retry-after", "")
+    if res.status_code != 429 or not value.isdigit() or int(value) > MAX_RETRY_AFTER:
+        return None
+    return int(value)
 
 
 def parse(res: Any) -> Any:
