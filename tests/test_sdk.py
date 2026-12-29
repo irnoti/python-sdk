@@ -149,3 +149,24 @@ def test_webhook_verification():
     assert parse_webhook(body, sign(body), SECRET)["event"] == "message.delivered"
     with pytest.raises(ValueError):
         parse_webhook(body, "garbage", SECRET)
+
+
+def test_a_short_429_is_waited_out_even_for_a_send_without_a_key():
+    api, calls = make([httpx.Response(429, headers={"Retry-After": "0"}, json={}), httpx.Response(200, json={"batchId": "9"})])
+    assert api.sms.send(to="0912", text="x")["batchId"] == "9"
+    assert len(calls) == 2
+
+
+def test_a_429_asking_for_a_long_wait_is_returned_at_once():
+    api, calls = make([httpx.Response(429, headers={"Retry-After": "3600"}, json={}), httpx.Response(200, json={})])
+    with pytest.raises(IrnotiApiError) as e:
+        api.wallet.get()
+    assert e.value.status == 429
+    assert len(calls) == 1
+
+
+def test_a_key_does_not_make_an_endpoint_that_ignores_it_retryable():
+    from irnoti._core import retryable
+
+    assert retryable("POST", "https://api.irnoti.com/v1/sms/send", {"Idempotency-Key": "k1"})
+    assert not retryable("POST", "https://api.irnoti.com/v1/phonebook/groups", {"Idempotency-Key": "k1"})

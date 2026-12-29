@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import asyncio
+import time
 from typing import Any, Mapping, Optional, Sequence
 
 import httpx
 
-from ._core import DEFAULT_BASE_URL, Id, Op, _wire, parse, prepare, retryable
+from ._core import DEFAULT_BASE_URL, Id, Op, _wire, parse, prepare, retry_after, retryable
 from .errors import IrnotiApiError
 
 
@@ -38,15 +40,22 @@ class Transport:
         return self._send(method.upper(), self._base + path, q or None, hdrs, _wire(body) if body is not None else None, None, None)
 
     def _send(self, method: str, url: str, params: Any, headers: Any, json: Any, data: Any, files: Any) -> Any:
-        attempts = 1 + (self._retries if retryable(method, headers) else 0)
+        repeatable = retryable(method, url, headers)
+        attempts = 1 + self._retries
         last: Optional[Exception] = None
         for i in range(attempts):
             try:
                 res = self._http.request(method, url, params=params, headers=headers, json=json, data=data, files=files)
             except httpx.TransportError as exc:
+                if not repeatable:
+                    raise
                 last = exc
                 continue
-            if res.status_code >= 500 and i < attempts - 1:
+            wait = retry_after(res)
+            if wait is not None and not files and i < attempts - 1:
+                time.sleep(wait)
+                continue
+            if res.status_code >= 500 and repeatable and i < attempts - 1:
                 continue
             return parse(res)
         assert last is not None
@@ -78,15 +87,22 @@ class AsyncTransport:
         return await self._send(method.upper(), self._base + path, q or None, hdrs, _wire(body) if body is not None else None, None, None)
 
     async def _send(self, method: str, url: str, params: Any, headers: Any, json: Any, data: Any, files: Any) -> Any:
-        attempts = 1 + (self._retries if retryable(method, headers) else 0)
+        repeatable = retryable(method, url, headers)
+        attempts = 1 + self._retries
         last: Optional[Exception] = None
         for i in range(attempts):
             try:
                 res = await self._http.request(method, url, params=params, headers=headers, json=json, data=data, files=files)
             except httpx.TransportError as exc:
+                if not repeatable:
+                    raise
                 last = exc
                 continue
-            if res.status_code >= 500 and i < attempts - 1:
+            wait = retry_after(res)
+            if wait is not None and not files and i < attempts - 1:
+                await asyncio.sleep(wait)
+                continue
+            if res.status_code >= 500 and repeatable and i < attempts - 1:
                 continue
             return parse(res)
         assert last is not None
